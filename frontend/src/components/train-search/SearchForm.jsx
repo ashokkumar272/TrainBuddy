@@ -5,7 +5,7 @@ import { useTrainContext } from "../../context/Context";
 import useMediaQuery from "../../utils/useMediaQuery";
 import { Spinner } from "../ui";
 
-const SearchForm = ({ inline = false }) => {
+const SearchForm = ({ inline = false, hasNavbar = true }) => {
   const navigate = useNavigate();
   const {
     toStation,
@@ -172,7 +172,7 @@ const SearchForm = ({ inline = false }) => {
   // Collapsed mini-bar for mobile
   if (shouldShowCollapsedBar && isFormCollapsed) {
     return (
-      <div className="fixed top-16 left-0 right-0 z-[50] px-4 pt-3">
+      <div className={`fixed left-0 right-0 z-[50] px-4 pt-3 ${hasNavbar ? 'top-16' : 'top-0'}`}>
         <button
           onClick={() => { setIsFormCollapsed(false); setSearchInitiated(false); }}
           className="w-full bg-white/95 backdrop-blur-lg rounded-2xl shadow-lg border border-surface-200/80 hover:shadow-xl transition-all flex items-center justify-between group max-w-6xl mx-auto overflow-hidden"
@@ -217,7 +217,9 @@ const SearchForm = ({ inline = false }) => {
 
   return (
     <div className={`fixed left-0 right-0 z-[100] ${
-      hasSearchResults ? 'top-16' : 'top-0 bottom-0 flex items-center justify-center'
+      hasSearchResults
+        ? (hasNavbar ? 'top-16' : 'top-0')
+        : 'top-0 bottom-0 flex items-center justify-center'
     }`}>
       {/* Collapse button */}
       {shouldShowCollapsedBar && !isFormCollapsed && (

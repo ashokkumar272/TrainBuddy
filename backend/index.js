@@ -20,7 +20,7 @@ try {
   const { loadRailwayStations } = require('./utils/railwayStations');
   const stationData = loadRailwayStations();
 } catch (error) {
-  console.error('Failed to load railway stations data at startup:', error);
+  console.error('Failed to load railway stations data atcd  startup:', error);
 }
 
 const PORT = process.env.PORT || 4000;

@@ -36,12 +36,11 @@ const Results = () => {
         <div className="absolute bottom-20 -right-32 w-96 h-96 bg-accent-200/20 rounded-full blur-3xl" />
       </div>
 
-      <Navbar />
-      <SearchForm />
+      <SearchForm hasNavbar={false} />
 
       <div className={`flex flex-col items-center relative w-full ${
         bothVisible ? 'lg:max-w-none' : 'max-w-6xl'
-      } mx-auto px-4 sm:px-6 gap-4 pt-32 lg:pt-36`}>
+      } mx-auto px-4 sm:px-6 gap-4 pt-24 lg:pt-28`}>
         {onlyBuddies ? (
           <>
             <div className="w-full">
