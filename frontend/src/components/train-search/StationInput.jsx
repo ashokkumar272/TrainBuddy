@@ -1,32 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../utils/axios';
+import { Input, Spinner } from '../ui';
 
-const StationInput = ({ 
-  value, 
-  onChange, 
-  placeholder, 
-  className = "",
-  icon = "origin",
-  onStationSelect 
+const StationInput = ({
+  value,
+  onChange,
+  placeholder,
+  className = '',
+  icon = 'origin',
+  onStationSelect,
 }) => {
   const [inputValue, setInputValue] = useState(value || '');
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [selectedStationCode, setSelectedStationCode] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const suggestionRef = useRef(null);
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
 
-  // Sync local inputValue when external value prop changes (e.g. station swap)
   useEffect(() => {
     setInputValue(value || '');
   }, [value]);
 
-  // Flatten stations for keyboard navigation
-  const allStations = suggestions.flatMap(cityData =>
-    cityData.stations.map(s => ({ ...s, city: cityData.city }))
+  const allStations = suggestions.flatMap((cityData) =>
+    cityData.stations.map((s) => ({ ...s, city: cityData.city }))
   );
 
   useEffect(() => {
@@ -75,7 +73,6 @@ const StationInput = ({
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     if (!newValue.trim()) {
-      setSelectedStationCode('');
       setSuggestions([]);
       setShowSuggestions(false);
       onChange('');
@@ -87,11 +84,22 @@ const StationInput = ({
     onChange(newValue);
   };
 
+  const handleClear = () => {
+    setInputValue('');
+    setSuggestions([]);
+    setShowSuggestions(false);
+    onChange('');
+    if (onStationSelect) onStationSelect('', '');
+    inputRef.current?.focus();
+  };
+
   const handleStationSelect = (stationName, stationCode, cityName, event) => {
-    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     const displayText = `${stationName} (${stationCode})`;
     setInputValue(displayText);
-    setSelectedStationCode(stationCode);
     setShowSuggestions(false);
     setHighlightedIndex(-1);
     onChange(stationCode);
@@ -102,10 +110,10 @@ const StationInput = ({
     if (!showSuggestions || allStations.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setHighlightedIndex(i => Math.min(i + 1, allStations.length - 1));
+      setHighlightedIndex((i) => Math.min(i + 1, allStations.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setHighlightedIndex(i => Math.max(i - 1, 0));
+      setHighlightedIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Enter' && highlightedIndex >= 0) {
       e.preventDefault();
       const s = allStations[highlightedIndex];
@@ -122,36 +130,36 @@ const StationInput = ({
   };
 
   const handleBlur = () => {
-    setTimeout(() => { setShowSuggestions(false); setHighlightedIndex(-1); }, 300);
+    setTimeout(() => {
+      setShowSuggestions(false);
+      setHighlightedIndex(-1);
+    }, 250);
   };
 
   const OriginIcon = () => (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-      <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v2m0 16v2M2 12h2m16 0h2" />
-    </svg>
+    <span className="flex items-center justify-center w-4 h-4">
+      <span className="w-2.5 h-2.5 rounded-full bg-primary-600 ring-4 ring-primary-100" />
+    </span>
   );
 
   const DestinationIcon = () => (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+    <svg className="w-4 h-4 text-accent-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
     </svg>
   );
 
-  // Group stations by city for rendering
   const hasSuggestions = showSuggestions && suggestions.length > 0;
   const isEmpty = showSuggestions && suggestions.length === 0 && !loading && inputValue.trim().length >= 1;
   let globalIndex = 0;
 
   return (
     <div className="relative" ref={suggestionRef}>
-      {/* Input with leading icon */}
       <div className="relative">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-surface-400">
+        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10">
           {icon === 'origin' ? <OriginIcon /> : <DestinationIcon />}
         </div>
-        <input
+        <Input
           ref={inputRef}
           type="text"
           value={inputValue}
@@ -160,7 +168,7 @@ const StationInput = ({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className={`${className} !pl-9 ${loading ? '!pr-9' : ''}`}
+          className={`!pl-10 ${loading || inputValue ? '!pr-9' : ''} ${className}`}
           autoComplete="off"
           autoCapitalize="words"
           autoCorrect="off"
@@ -170,36 +178,52 @@ const StationInput = ({
           aria-expanded={showSuggestions}
           aria-autocomplete="list"
         />
-        {loading && (
+        {loading ? (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-200 border-t-primary-600" />
+            <Spinner size="sm" />
           </div>
-        )}
+        ) : inputValue ? (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="Clear station"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-surface-400 hover:text-surface-600 hover:bg-surface-100 transition-colors"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        ) : null}
       </div>
 
-      {/* Suggestions dropdown — Command palette style */}
+      {/* Suggestions dropdown */}
       {hasSuggestions && (
-        <div className="absolute z-[9999] w-full mt-1.5 bg-white border border-surface-200 rounded-xl shadow-2xl overflow-hidden animate-fade-in-down" role="listbox">
-          {/* Search hint */}
-          <div className="px-3 py-2 border-b border-surface-100 flex items-center gap-2">
-            <svg className="w-3.5 h-3.5 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <span className="text-xs text-surface-400 truncate">Stations matching "<span className="text-surface-600 font-medium">{inputValue}</span>"</span>
+        <div
+          className="absolute z-[9999] w-full mt-2 bg-white border border-surface-200/90 rounded-2xl shadow-2xl overflow-hidden animate-fade-in-down"
+          role="listbox"
+        >
+          <div className="px-3.5 py-2 border-b border-surface-100 bg-surface-50/70 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <svg className="w-3.5 h-3.5 text-surface-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span className="text-xs text-surface-500 truncate">
+                Stations for &ldquo;<span className="text-surface-800 font-semibold">{inputValue}</span>&rdquo;
+              </span>
+            </div>
+            <span className="text-[10px] font-medium text-surface-400 hidden sm:inline">↑↓ to navigate</span>
           </div>
 
-          <div className="max-h-60 overflow-y-auto">
+          <div className="max-h-64 overflow-y-auto py-1">
             {suggestions.map((cityData, cityIndex) => {
               const cityHasMultiple = cityData.stations.length > 1;
               return (
                 <div key={cityIndex}>
-                  {/* City group label */}
                   {(cityHasMultiple || suggestions.length > 1) && (
-                    <div className="px-3 pt-2 pb-1 flex items-center gap-1.5">
-                      <svg className="w-3 h-3 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      </svg>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400">{cityData.city}</span>
+                    <div className="px-3.5 pt-2 pb-1 flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400">
+                        {cityData.city}
+                      </span>
                     </div>
                   )}
                   {cityData.stations.map((station, stationIndex) => {
@@ -210,27 +234,35 @@ const StationInput = ({
                         key={`${cityIndex}-${stationIndex}`}
                         role="option"
                         aria-selected={isHighlighted}
-                        className={`px-3 py-2.5 cursor-pointer transition-colors duration-100 flex items-center justify-between group ${
+                        className={`mx-1.5 px-2.5 py-2 rounded-xl cursor-pointer transition-colors duration-100 flex items-center justify-between group ${
                           isHighlighted ? 'bg-primary-50' : 'hover:bg-surface-50'
                         }`}
                         onMouseDown={(e) => handleStationSelect(station.stationName, station.stationCode, cityData.city, e)}
                         onTouchStart={(e) => handleStationSelect(station.stationName, station.stationCode, cityData.city, e)}
                         onMouseEnter={() => setHighlightedIndex(currentIndex)}
-                        style={{ minHeight: '40px', WebkitTapHighlightColor: 'rgba(59, 108, 252, 0.08)' }}
+                        style={{ minHeight: '40px' }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className={`p-1.5 rounded-lg flex-shrink-0 transition-colors ${
-                            isHighlighted ? 'bg-primary-100 text-primary-600' : 'bg-surface-100 text-surface-500 group-hover:bg-surface-200'
-                          }`}>
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                          <div
+                            className={`p-1.5 rounded-lg flex-shrink-0 transition-colors ${
+                              isHighlighted
+                                ? 'bg-primary-100 text-primary-600'
+                                : 'bg-surface-100 text-surface-500 group-hover:bg-surface-200/70'
+                            }`}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M8 17l-2.5 3M16 17l2.5 3M7 4h10a3 3 0 013 3v7a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3z" />
                             </svg>
                           </div>
                           <span className="text-sm font-medium text-surface-800 truncate">{station.stationName}</span>
                         </div>
-                        <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md flex-shrink-0 ml-2 ${
-                          isHighlighted ? 'bg-primary-100 text-primary-700' : 'bg-surface-100 text-surface-500'
-                        }`}>
+                        <span
+                          className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md flex-shrink-0 ml-2 ${
+                            isHighlighted
+                              ? 'bg-primary-600 text-white'
+                              : 'bg-surface-100 text-surface-600'
+                          }`}
+                        >
                           {station.stationCode}
                         </span>
                       </div>
@@ -244,15 +276,15 @@ const StationInput = ({
       )}
 
       {isEmpty && (
-        <div className="absolute z-[9999] w-full mt-1.5 bg-white border border-surface-200 rounded-xl shadow-xl">
+        <div className="absolute z-[9999] w-full mt-2 bg-white border border-surface-200 rounded-2xl shadow-xl">
           <div className="px-4 py-5 text-center">
-            <div className="w-8 h-8 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <svg className="w-4 h-4 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+            <div className="w-9 h-9 bg-surface-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+              <svg className="w-4 h-4 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <p className="text-sm font-medium text-surface-600">No stations found</p>
-            <p className="text-xs text-surface-400 mt-0.5">Try a different city or station name</p>
+            <p className="text-sm font-semibold text-surface-700">No stations found</p>
+            <p className="text-xs text-surface-400 mt-0.5">Try another city or station code</p>
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axiosInstance from '../utils/axios';
+import { getErrorMessage } from '../utils/getErrorMessage';
 
 const TrainContext = createContext();
 
@@ -118,7 +119,7 @@ export const TrainProvider = ({ children }) => {
       }
     } catch (error) {
       console.error("Error fetching trains:", error);
-      setError('Failed to fetch trains. Please try again.');
+      setError(getErrorMessage(error, 'Failed to fetch trains. Please try again.'));
       setTrains([]);
       setShowTrainResults(false);
       return false;
@@ -180,10 +181,7 @@ export const TrainProvider = ({ children }) => {
       }
     } catch (error) {
       console.error('Error finding travel buddies:', error);
-      setError(
-        error.response?.data?.message || 
-        'An error occurred. Please try again.'
-      );
+      setError(getErrorMessage(error));
       setBuddies([]);
       return false;
     } finally {

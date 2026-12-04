@@ -1,209 +1,187 @@
-import React, { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import axiosInstance, { setToken } from '../utils/axios'
-import { Button, Input, Alert, Spinner } from '../components/ui'
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axiosInstance, { setToken } from '../utils/axios';
+import { getErrorMessage } from '../utils/getErrorMessage';
+import AuthLayout from '../components/layout/AuthLayout';
+import { Button, Input, Alert } from '../components/ui';
 
 const Login = () => {
-  const [isLogin, setIsLogin] = useState(true)
+  const [isLogin, setIsLogin] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
-    password: ''
-  })
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
+    password: '',
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.id]: e.target.value
-    })
-  }
+      [e.target.id]: e.target.value,
+    });
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
     try {
-      const endpoint = isLogin 
-        ? '/api/users/login' 
-        : '/api/users/register'
-      
+      const endpoint = isLogin ? '/api/users/login' : '/api/users/register';
+
       if (!isLogin && !formData.email) {
-        setError('Email is required for registration')
-        setLoading(false)
-        return
+        setError('Email is required for registration');
+        setLoading(false);
+        return;
       }
 
-      const response = await axiosInstance.post(endpoint, formData)
-      
+      const response = await axiosInstance.post(endpoint, formData);
+
       if (response.data.success) {
-        setToken(response.data.token)
-        localStorage.setItem('userId', response.data.userId)
-        
+        setToken(response.data.token);
+        localStorage.setItem('userId', response.data.userId);
+
         if (isLogin) {
-          navigate('/')
+          navigate('/');
         } else {
-          navigate('/profile-setup')
+          navigate('/profile-setup');
         }
       }
-    } catch (error) {
-      console.error('Login/Register error:', error);
-      
-      if (error.code === 'ECONNABORTED') {
-        setError('Request timed out. Please check your internet connection and try again.');
-      } else if (error.code === 'ERR_NETWORK') {
-        setError('Network error. Please check your connection and make sure the server is running.');
-      } else if (error.response?.status === 0) {
-        setError('Cannot connect to server. Please check if the backend is running.');
-      } else {
-        setError(
-          error.response?.data?.message || 
-          'An error occurred. Please try again.'
-        );
-      }
+    } catch (err) {
+      console.error('Login/Register error:', err);
+      setError(getErrorMessage(err));
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const toggleForm = () => {
-    setIsLogin(!isLogin)
-    setError('')
-    setFormData({ username: '', email: '', password: '' })
-  }
+  const switchMode = (loginMode) => {
+    if (isLogin === loginMode) return;
+    setIsLogin(loginMode);
+    setError('');
+    setFormData({ username: '', email: '', password: '' });
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-surface-900 via-surface-800 to-surface-900 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 -left-20 w-72 h-72 bg-primary-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-20 w-72 h-72 bg-accent-600/10 rounded-full blur-3xl" />
+    <AuthLayout
+      title={isLogin ? 'Welcome back' : 'Create your account'}
+      subtitle={
+        isLogin
+          ? 'Sign in to manage your trips and travel buddies'
+          : 'Join TrainBuddy to connect with fellow rail travelers'
+      }
+    >
+      {/* Segmented mode switcher */}
+      <div className="grid grid-cols-2 p-1 bg-surface-100 rounded-xl border border-surface-200/70 mb-6">
+        <button
+          type="button"
+          onClick={() => switchMode(true)}
+          className={`py-2 rounded-lg text-xs font-semibold transition-all duration-150 ${
+            isLogin
+              ? 'bg-white text-surface-900 shadow-xs ring-1 ring-black/5'
+              : 'text-surface-500 hover:text-surface-800'
+          }`}
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode(false)}
+          className={`py-2 rounded-lg text-xs font-semibold transition-all duration-150 ${
+            !isLogin
+              ? 'bg-white text-surface-900 shadow-xs ring-1 ring-black/5'
+              : 'text-surface-500 hover:text-surface-800'
+          }`}
+        >
+          Create account
+        </button>
       </div>
 
-      <div className="relative w-full max-w-md animate-fade-in">
-        {/* Logo */}
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-lg">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+      {error && (
+        <Alert variant="error" className="mb-5" onClose={() => setError('')}>
+          {error}
+        </Alert>
+      )}
+
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <Input
+          type="text"
+          id="username"
+          label="Username"
+          value={formData.username}
+          onChange={handleChange}
+          placeholder="e.g. aarav_travels"
+          required
+        />
+
+        {!isLogin && (
+          <div className="animate-fade-in">
+            <Input
+              type="email"
+              id="email"
+              label="Email address"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              required
+            />
           </div>
-          <span className="text-2xl font-bold text-white tracking-tight">
-            Train<span className="text-primary-400">Buddy</span>
-          </span>
-        </Link>
+        )}
 
-        {/* Card */}
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl">
-          <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-white">
-              {isLogin ? 'Welcome back' : 'Create account'}
-            </h2>
-            <p className="text-sm text-surface-400 mt-1">
-              {isLogin ? 'Sign in to find your travel buddies' : 'Join the TrainBuddy community'}
-            </p>
-          </div>
-          
-          {error && (
-            <Alert variant="error" className="mb-5 !bg-red-500/10 !border-red-500/20 !text-red-300">
-              {error}
-            </Alert>
-          )}
-          
-          <form className="space-y-5" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium text-surface-300 mb-1.5" htmlFor="username">
-                Username
-              </label>
-              <input 
-                type="text" 
-                id="username"
-                value={formData.username}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl
-                         text-white placeholder-surface-500 text-sm
-                         focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20
-                         transition-all duration-200"
-                placeholder="Enter your username"
-                required
-              />
-            </div>
-
-            {!isLogin && (
-              <div className="animate-fade-in">
-                <label className="block text-sm font-medium text-surface-300 mb-1.5" htmlFor="email">
-                  Email
-                </label>
-                <input 
-                  type="email" 
-                  id="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl
-                           text-white placeholder-surface-500 text-sm
-                           focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20
-                           transition-all duration-200"
-                  placeholder="Enter your email"
-                  required
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium text-surface-300 mb-1.5" htmlFor="password">
-                Password
-              </label>
-              <input 
-                type="password" 
-                id="password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl
-                         text-white placeholder-surface-500 text-sm
-                         focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20
-                         transition-all duration-200"
-                placeholder="Enter your password"
-                required
-              />
-            </div>
-
+        <div>
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-surface-600"
+            htmlFor="password"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="Enter your password"
+              required
+              className="w-full px-4 py-2.5 pr-11 text-sm rounded-xl border border-surface-200 hover:border-surface-300 bg-white placeholder-surface-400 text-surface-900 shadow-xs transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500"
+            />
             <button
-              type="submit"
-              disabled={loading}
-              className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200
-                ${loading 
-                  ? 'bg-primary-600/50 cursor-not-allowed' 
-                  : 'bg-primary-600 hover:bg-primary-500 active:bg-primary-700 shadow-lg shadow-primary-600/25 hover:shadow-primary-500/30'
-                } text-white focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-offset-2 focus:ring-offset-surface-900`}
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-surface-400 hover:text-surface-700 transition-colors"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Spinner size="sm" className="text-white" />
-                  Processing...
-                </span>
-              ) : isLogin ? 'Sign in' : 'Create account'}
+              {showPassword ? (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              )}
             </button>
-
-            <div className="text-center pt-2">
-              <button 
-                type="button"
-                onClick={toggleForm}
-                className="text-surface-400 hover:text-primary-400 text-sm transition-colors duration-200"
-              >
-                {isLogin ? "Don't have an account? " : "Already have an account? "}
-                <span className="font-medium text-primary-400">
-                  {isLogin ? 'Sign up' : 'Sign in'}
-                </span>
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
-      </div>
-    </div>
-  )
-}
 
-export default Login
+        <Button
+          type="submit"
+          loading={loading}
+          className="w-full !py-3 mt-2 shadow-glow"
+        >
+          {loading
+            ? 'Please wait…'
+            : isLogin
+              ? 'Sign in to TrainBuddy'
+              : 'Create account & continue'}
+        </Button>
+      </form>
+    </AuthLayout>
+  );
+};
+
+export default Login;

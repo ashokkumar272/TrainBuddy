@@ -9,8 +9,8 @@ const Card = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-2xl border border-surface-200 shadow-sm
-        ${hover ? 'transition-all duration-200 hover:shadow-md hover:border-surface-300 hover:-translate-y-0.5' : ''}
+      className={`bg-white rounded-2xl border border-surface-200/80 shadow-card
+        ${hover ? 'transition-all duration-200 hover:shadow-elevated hover:border-surface-300/80 hover:-translate-y-0.5' : ''}
         ${padding ? 'p-6' : ''}
         ${className}`}
       {...props}
@@ -25,7 +25,7 @@ const CardHeader = ({ children, className = '' }) => (
 );
 
 const CardTitle = ({ children, className = '' }) => (
-  <h3 className={`text-lg font-semibold text-surface-900 ${className}`}>{children}</h3>
+  <h3 className={`text-lg font-semibold text-surface-900 font-display ${className}`}>{children}</h3>
 );
 
 const CardDescription = ({ children, className = '' }) => (

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axiosInstance from '../utils/axios';
-import { Navbar } from '../components/layout';
-import { PageLoading, PageError } from '../components/ui';
+import { getErrorMessage } from '../utils/getErrorMessage';
+import { formatLastSeen } from '../utils/formatters';
+import { AppLayout } from '../components/layout';
+import { Alert, Avatar, Badge, Button, Card, ConfirmModal, PageError, PageLoading } from '../components/ui';
 
 const UserProfile = () => {
   const { userId } = useParams();
@@ -13,6 +15,10 @@ const UserProfile = () => {
   const [requestStatus, setRequestStatus] = useState(null);
   const [requestId, setRequestId] = useState(null);
   const [processingRequest, setProcessingRequest] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [actionError, setActionError] = useState('');
+  const [actionSuccess, setActionSuccess] = useState('');
+  const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
 
   useEffect(() => {
     fetchUserProfile();
@@ -21,22 +27,19 @@ const UserProfile = () => {
 
   const fetchUserProfile = async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        navigate('/login');
-        return;
-      }
+      setLoading(true);
+      setError(null);
 
       const response = await axiosInstance.get(`/api/users/profile/${userId}`);
-      
+
       if (response.data.success) {
         setUser(response.data.data);
       } else {
-        setError('Failed to load user profile');
+        setError(response.data.message || 'Failed to load user profile');
       }
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-      setError('An error occurred while loading the profile');
+    } catch (err) {
+      console.error('Error fetching user profile:', err);
+      setError(getErrorMessage(err, 'An error occurred while loading the profile'));
     } finally {
       setLoading(false);
     }
@@ -44,35 +47,28 @@ const UserProfile = () => {
 
   const checkFriendRequestStatus = async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-
-      // First, check if the user is already a friend
       const meResponse = await axiosInstance.get('/api/users/me');
-      
+
       if (meResponse.data.success && meResponse.data.user.friends) {
-        // Convert ObjectIds to strings for comparison
         const friends = meResponse.data.user.friends;
-        const isFriend = friends.some(friendId => 
-          friendId.toString() === userId.toString() || 
-          friendId === userId
+        const isFriend = friends.some(
+          (friendId) =>
+            friendId.toString() === userId.toString() || friendId === userId
         );
-        
+
         if (isFriend) {
           setRequestStatus('friends');
           return;
         }
       }
 
-      // If not a friend, check friend requests
       const response = await axiosInstance.get('/api/friends/requests');
-      
+
       if (response.data.success) {
-        // Check outgoing requests (both pending and accepted)
         const outgoingRequest = response.data.data.outgoing.find(
-          req => req.receiver._id === userId
+          (req) => req.receiver._id === userId
         );
-        
+
         if (outgoingRequest) {
           if (outgoingRequest.status === 'accepted') {
             setRequestStatus('friends');
@@ -83,11 +79,10 @@ const UserProfile = () => {
           return;
         }
 
-        // Check incoming requests (both pending and accepted)
         const incomingRequest = response.data.data.incoming.find(
-          req => req.sender._id === userId
+          (req) => req.sender._id === userId
         );
-        
+
         if (incomingRequest) {
           if (incomingRequest.status === 'accepted') {
             setRequestStatus('friends');
@@ -100,59 +95,68 @@ const UserProfile = () => {
 
         setRequestStatus('none');
       }
-    } catch (error) {
-      console.error('Error checking friend request status:', error);
+    } catch (err) {
+      console.error('Error checking friend request status:', err);
     }
   };
 
   const handleFriendRequest = async (action) => {
     setProcessingRequest(true);
-    
+    setPendingAction(action);
+    setActionError('');
+    setActionSuccess('');
+
     try {
       let response;
-      
+
       if (action === 'send') {
-        // Send a new friend request
         response = await axiosInstance.post('/api/friends/request', {
-          receiverId: userId
+          receiverId: userId,
         });
-        
+
         if (response.data.success) {
           setRequestStatus('outgoing');
           setRequestId(response.data.data._id);
+          setActionSuccess('Friend request sent!');
+        } else {
+          setActionError(response.data.message || 'Failed to send friend request.');
         }
       } else if (action === 'cancel' || action === 'reject') {
-        // Cancel an outgoing request or reject an incoming request
         response = await axiosInstance.post('/api/friends/respond', {
           requestId: requestId,
-          status: 'rejected'
+          status: 'rejected',
         });
-        
+
         if (response.data.success) {
           setRequestStatus('none');
           setRequestId(null);
+        } else {
+          setActionError(response.data.message || 'Failed to update friend request.');
         }
       } else if (action === 'accept') {
-        // Accept an incoming request
         response = await axiosInstance.post('/api/friends/respond', {
           requestId: requestId,
-          status: 'accepted'
+          status: 'accepted',
         });
-        
+
         if (response.data.success) {
           setRequestStatus('friends');
           setRequestId(null);
-          
-          // Refresh user data to update friends list
+          setActionSuccess('You are now connected!');
+
           setTimeout(() => {
             checkFriendRequestStatus();
           }, 500);
+        } else {
+          setActionError(response.data.message || 'Failed to accept friend request.');
         }
       }
-    } catch (error) {
-      console.error('Error handling friend request:', error);
+    } catch (err) {
+      console.error('Error handling friend request:', err);
+      setActionError(getErrorMessage(err));
     } finally {
       setProcessingRequest(false);
+      setPendingAction(null);
     }
   };
 
@@ -161,199 +165,295 @@ const UserProfile = () => {
   };
 
   const handleRemoveFriend = async () => {
-    if (!window.confirm('Are you sure you want to remove this friend?')) {
-      return;
-    }
-
     setProcessingRequest(true);
-    
+    setPendingAction('remove');
+    setActionError('');
+    setActionSuccess('');
+
     try {
       const response = await axiosInstance.delete('/api/friends/remove', {
-        data: { friendId: userId }
+        data: { friendId: userId },
       });
-      
+
       if (response.data.success) {
         setRequestStatus('none');
         setRequestId(null);
-        // Show a success message or update UI as needed
-        alert('Friend removed successfully!');
+        setConfirmRemoveOpen(false);
+        setActionSuccess('Friend removed successfully.');
       } else {
-        alert('Failed to remove friend. Please try again.');
+        setActionError(response.data.message || 'Failed to remove friend. Please try again.');
       }
-    } catch (error) {
-      console.error('Error removing friend:', error);
-      alert('An error occurred while removing friend. Please try again.');
+    } catch (err) {
+      console.error('Error removing friend:', err);
+      setActionError(getErrorMessage(err, 'An error occurred while removing friend. Please try again.'));
     } finally {
       setProcessingRequest(false);
+      setPendingAction(null);
     }
   };
 
   if (loading) {
-    return <PageLoading message="Loading profile..." />;
+    return <PageLoading message="Loading profile…" />;
   }
 
   if (error || !user) {
-    return <PageError message={error || 'User not found'} />;
+    return (
+      <PageError
+        message={error || 'User not found'}
+        onRetry={() => {
+          fetchUserProfile();
+          checkFriendRequestStatus();
+        }}
+      />
+    );
   }
 
-  // Avatar
-  const initials = user.name
-    ? user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
-    : '?';
+  const displayName = user.name || user.username;
 
   return (
-    <div className="min-h-screen bg-surface-50">
-      <Navbar />
-      <div className="max-w-3xl mx-auto px-4 pt-24 pb-8 animate-fade-in">
-        <div className="card overflow-hidden !rounded-2xl">
-          {/* Profile header */}
-          <div className="bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-8 text-white">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0">
-                <span className="text-2xl font-bold text-white">{initials}</span>
-              </div>
-              <div className="text-center sm:text-left flex-1">
-                <h1 className="text-2xl font-bold">{user.name}</h1>
-                {user.profession && (
-                  <p className="text-primary-200 mt-1">{user.profession}</p>
-                )}
-              </div>
+    <AppLayout variant="gradient" width="4xl">
+      <div className="mb-4">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back
+        </Button>
+      </div>
 
-              {/* Friend action buttons */}
-              <div className="flex gap-2 flex-shrink-0">
-                {requestStatus === 'none' && (
-                  <button
-                    onClick={() => handleFriendRequest('send')}
-                    disabled={processingRequest}
-                    className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
-                  >
-                    {processingRequest ? 'Sending...' : 'Add Friend'}
-                  </button>
-                )}
+      <Card padding={false} className="overflow-hidden">
+        {/* Cover banner */}
+        <div className="h-28 sm:h-32 bg-gradient-to-r from-surface-900 via-primary-900 to-indigo-900 relative">
+          <div
+            className="absolute inset-0 opacity-25"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(59,93,251,0.5), transparent 55%), radial-gradient(circle at 80% 50%, rgba(16,185,129,0.35), transparent 50%)',
+            }}
+          />
+        </div>
 
-                {requestStatus === 'outgoing' && (
-                  <button
-                    onClick={() => handleFriendRequest('cancel')}
-                    disabled={processingRequest}
-                    className="bg-red-500/20 hover:bg-red-500/30 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
-                  >
-                    {processingRequest ? 'Cancelling...' : 'Cancel Request'}
-                  </button>
-                )}
-
-                {requestStatus === 'incoming' && (
-                  <>
-                    <button
-                      onClick={() => handleFriendRequest('accept')}
-                      disabled={processingRequest}
-                      className="bg-accent-500/20 hover:bg-accent-500/30 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
-                    >
-                      {processingRequest ? '...' : 'Accept'}
-                    </button>
-                    <button
-                      onClick={() => handleFriendRequest('reject')}
-                      disabled={processingRequest}
-                      className="bg-red-500/20 hover:bg-red-500/30 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-
-                {requestStatus === 'friends' && (
-                  <>
-                    <span className="badge-accent">Friends</span>
-                    <button onClick={navigateToChat} className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all">
-                      Chat
-                    </button>
-                    <button
-                      onClick={handleRemoveFriend}
-                      disabled={processingRequest}
-                      className="bg-red-500/20 hover:bg-red-500/30 text-white px-3 py-2 rounded-xl text-sm transition-all disabled:opacity-50"
-                    >
-                      {processingRequest ? '...' : 'Remove'}
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Profile content */}
-          <div className="p-5 md:p-6">
-            <h2 className="section-title mb-4">Profile Information</h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {[
-                { label: 'Username', value: user.username },
-                { label: 'Age', value: user.age },
-                { label: 'Email', value: user.email },
-                { label: 'Phone', value: user.phone },
-              ].filter(item => item.value).map(({ label, value }) => (
-                <div key={label} className="bg-surface-50 rounded-xl p-3">
-                  <p className="text-xs font-medium text-surface-500 mb-0.5">{label}</p>
-                  <p className="text-sm font-semibold text-surface-900">{value}</p>
+        {/* Profile header */}
+        <div className="px-6 pb-6 border-b border-surface-100">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 relative z-10">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+              <Avatar name={displayName} size="2xl" online={user.online} className="ring-4 ring-white rounded-full" />
+              <div className="pb-1">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="text-2xl font-extrabold text-surface-900 font-display">{displayName}</h1>
+                  {requestStatus === 'friends' && (
+                    <Badge variant="accent" dot>Friends</Badge>
+                  )}
                 </div>
-              ))}
-            </div>
-
-            {user.bio && (
-              <div className="mt-4 bg-surface-50 rounded-xl p-3">
-                <p className="text-xs font-medium text-surface-500 mb-1">Bio</p>
-                <p className="text-sm text-surface-800 whitespace-pre-line">{user.bio}</p>
-              </div>
-            )}
-
-            {/* Travel Status */}
-            {user.travelStatus && user.travelStatus.boardingStation && user.travelStatus.isActive && (
-              <div className="mt-6">
-                <h3 className="text-sm font-bold text-surface-900 mb-3 flex items-center gap-2">
-                  <svg className="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  Current Travel
-                </h3>
-
-                <div className="bg-primary-50/60 rounded-xl p-4 border border-primary-100">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-surface-800">{user.travelStatus.boardingStation}</p>
-                    </div>
-                    <div className="flex items-center mx-3">
-                      <div className="w-2 h-2 rounded-full bg-primary-400" />
-                      <div className="w-10 h-px bg-primary-300" />
-                      <svg className="w-3 h-3 text-primary-400 -ml-0.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="flex-1 text-right">
-                      <p className="text-sm font-semibold text-surface-800">{user.travelStatus.destinationStation}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-primary-100">
-                    <span className="text-xs text-primary-700 bg-primary-100 px-2 py-1 rounded-md">
-                      {new Date(user.travelStatus.travelDate).toLocaleDateString()}
-                    </span>
-                    {user.travelStatus.trainNumber && (
-                      <span className="text-xs text-primary-700 bg-primary-100 px-2 py-1 rounded-md">
-                        Train: {user.travelStatus.trainNumber}
+                <div className="flex items-center gap-2 mt-0.5 text-sm text-surface-500 flex-wrap">
+                  {user.profession && <span>{user.profession}</span>}
+                  {user.profession && user.username && <span>·</span>}
+                  {user.username && <span className="font-mono text-xs">@{user.username}</span>}
+                  {typeof user.online === 'boolean' && (
+                    <>
+                      <span>·</span>
+                      <span className={`text-xs font-medium ${user.online ? 'text-accent-600' : 'text-surface-400'}`}>
+                        {user.online ? 'Online' : `Seen ${formatLastSeen(user.lastSeen)}`}
                       </span>
-                    )}
-                    {user.travelStatus.preferredClass && (
-                      <span className="badge-primary text-[10px]">
-                        {user.travelStatus.preferredClass}
-                      </span>
-                    )}
-                  </div>
+                    </>
+                  )}
                 </div>
               </div>
-            )}
+            </div>
+
+            {/* Friend action buttons */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {requestStatus === 'none' && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  loading={processingRequest && pendingAction === 'send'}
+                  disabled={processingRequest}
+                  onClick={() => handleFriendRequest('send')}
+                >
+                  {processingRequest && pendingAction === 'send' ? 'Sending…' : 'Add Friend'}
+                </Button>
+              )}
+
+              {requestStatus === 'outgoing' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  loading={processingRequest && pendingAction === 'cancel'}
+                  disabled={processingRequest}
+                  onClick={() => handleFriendRequest('cancel')}
+                  className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                >
+                  {processingRequest && pendingAction === 'cancel' ? 'Cancelling…' : 'Cancel Request'}
+                </Button>
+              )}
+
+              {requestStatus === 'incoming' && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="accent"
+                    loading={processingRequest && pendingAction === 'accept'}
+                    disabled={processingRequest}
+                    onClick={() => handleFriendRequest('accept')}
+                  >
+                    Accept Request
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    loading={processingRequest && pendingAction === 'reject'}
+                    disabled={processingRequest}
+                    onClick={() => handleFriendRequest('reject')}
+                    className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                  >
+                    Decline
+                  </Button>
+                </>
+              )}
+
+              {requestStatus === 'friends' && (
+                <>
+                  <Button size="sm" variant="accent" onClick={navigateToChat}>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    Message
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={processingRequest}
+                    onClick={() => setConfirmRemoveOpen(true)}
+                    className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                  >
+                    Remove
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+
+        {/* Profile body */}
+        <div className="p-6 space-y-6">
+          {actionError && (
+            <Alert variant="error" onClose={() => setActionError('')}>
+              {actionError}
+            </Alert>
+          )}
+          {actionSuccess && (
+            <Alert variant="success" onClose={() => setActionSuccess('')}>
+              {actionSuccess}
+            </Alert>
+          )}
+
+          {user.bio && (
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-surface-400 mb-2">About</h2>
+              <p className="text-sm text-surface-700 leading-relaxed whitespace-pre-line bg-surface-50 rounded-xl p-4 border border-surface-100">
+                {user.bio}
+              </p>
+            </div>
+          )}
+
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-surface-400 mb-3">Profile Details</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { label: 'Username', value: user.username ? `@${user.username}` : null },
+                { label: 'Age', value: user.age ? `${user.age} years` : null },
+                { label: 'Email', value: user.email },
+                { label: 'Phone', value: user.phone },
+              ]
+                .filter((item) => item.value)
+                .map(({ label, value }) => (
+                  <div key={label} className="bg-surface-50 rounded-xl p-3.5 border border-surface-100">
+                    <p className="text-[11px] font-medium text-surface-400 uppercase tracking-wider mb-0.5">{label}</p>
+                    <p className="text-sm font-semibold text-surface-900">{value}</p>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          {/* Current Travel */}
+          {user.travelStatus && user.travelStatus.boardingStation && user.travelStatus.isActive && (
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-surface-400 mb-3">Current Journey</h2>
+
+              <div className="bg-gradient-to-br from-primary-50/70 via-white to-accent-50/40 rounded-2xl p-5 border border-primary-100">
+                <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-primary-100">
+                  <div className="flex items-center gap-2">
+                    {user.travelStatus.trainNumber && (
+                      <span className="px-2 py-0.5 rounded bg-primary-600 text-white text-xs font-mono font-bold">
+                        #{user.travelStatus.trainNumber}
+                      </span>
+                    )}
+                    {user.travelStatus.trainName && (
+                      <span className="text-sm font-bold text-surface-900">{user.travelStatus.trainName}</span>
+                    )}
+                  </div>
+                  {user.travelStatus.preferredClass && (
+                    <Badge variant="primary" size="md" className="font-mono">
+                      Class {user.travelStatus.preferredClass}
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-base font-bold font-mono text-surface-900">
+                      {user.travelStatus.boardingStation}
+                    </p>
+                    {user.travelStatus.boardingStationName && (
+                      <p className="text-xs text-surface-500 truncate">{user.travelStatus.boardingStationName}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center mx-3">
+                    <div className="w-2 h-2 rounded-full bg-primary-500" />
+                    <div className="w-14 h-px bg-gradient-to-r from-primary-400 to-accent-500" />
+                    <svg className="w-3.5 h-3.5 text-accent-600 -ml-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0 text-right">
+                    <p className="text-base font-bold font-mono text-surface-900">
+                      {user.travelStatus.destinationStation}
+                    </p>
+                    {user.travelStatus.destinationStationName && (
+                      <p className="text-xs text-surface-500 truncate">{user.travelStatus.destinationStationName}</p>
+                    )}
+                  </div>
+                </div>
+
+                {user.travelStatus.travelDate && (
+                  <div className="mt-3 pt-3 border-t border-primary-100 flex items-center justify-between text-xs">
+                    <span className="text-surface-500">Travel Date</span>
+                    <span className="font-semibold text-primary-700">
+                      {new Date(user.travelStatus.travelDate).toLocaleDateString('en-IN', {
+                        weekday: 'short',
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      <ConfirmModal
+        open={confirmRemoveOpen}
+        onClose={() => setConfirmRemoveOpen(false)}
+        onConfirm={handleRemoveFriend}
+        loading={processingRequest && pendingAction === 'remove'}
+        title="Remove friend?"
+        description={`Are you sure you want to remove ${displayName} from your friends?`}
+        confirmLabel="Remove"
+      />
+    </AppLayout>
   );
 };
 

@@ -8,6 +8,8 @@ import Dashboard from "./pages/Dashboard"
 import UserProfile from "./pages/UserProfile"
 import ChatPage from "./pages/ChatPage"
 import FriendsPage from "./pages/FriendsPage"
+import NotFound from "./pages/NotFound"
+import ProtectedRoute from "./components/routing/ProtectedRoute"
 import { Routes, Route } from "react-router-dom";
 
 
@@ -19,11 +21,12 @@ function App() {
           <Route path="/" element={<Home/>}/>
           <Route path="/results" element={<Results/>}/>
           <Route path="/login" element={<Login/>}/>
-          <Route path="/profile-setup" element={<ProfileSetup/>}/>
-          <Route path="/dashboard" element={<Dashboard/>}/>
-          <Route path="/friends" element={<FriendsPage/>}/>
-          <Route path="/user-profile/:userId" element={<UserProfile/>}/>
-          <Route path="/chat/:userId" element={<ChatPage/>}/>
+          <Route path="/profile-setup" element={<ProtectedRoute><ProfileSetup/></ProtectedRoute>}/>
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard/></ProtectedRoute>}/>
+          <Route path="/friends" element={<ProtectedRoute><FriendsPage/></ProtectedRoute>}/>
+          <Route path="/user-profile/:userId" element={<ProtectedRoute><UserProfile/></ProtectedRoute>}/>
+          <Route path="/chat/:userId" element={<ProtectedRoute><ChatPage/></ProtectedRoute>}/>
+          <Route path="*" element={<NotFound/>}/>
         </Routes>
       </div>
     </TrainProvider>

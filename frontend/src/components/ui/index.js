@@ -1,9 +1,12 @@
 export { default as Button } from './Button';
+export { default as IconButton } from './IconButton';
 export { default as Input } from './Input';
+export { default as Textarea } from './Textarea';
 export { default as Card } from './Card';
 export { default as Badge } from './Badge';
 export { default as Alert } from './Alert';
 export { default as Avatar } from './Avatar';
 export { default as EmptyState } from './EmptyState';
+export { Modal, ConfirmModal } from './Modal';
 export { Spinner, LoadingScreen, SkeletonBlock, SkeletonCard } from './Loading';
 export { PageLoading, PageError } from './PageStates';
