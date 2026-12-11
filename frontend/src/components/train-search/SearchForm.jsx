@@ -55,14 +55,14 @@ const SearchForm = ({ inline = false }) => {
     e.preventDefault();
     toggleView("trains");
     const success = await searchTrains();
-    if (success) navigate("/results");
+    if (success) navigate("/search");
   };
 
   const handleFindBuddy = async (e) => {
     e.preventDefault();
     toggleView("buddies");
     const success = await findBuddies();
-    if (success) navigate("/results");
+    if (success) navigate("/search");
   };
 
   const handleSwapStations = () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { TrainProvider } from './context/Context';
 import Home from "./pages/Home"
-import Results from "./pages/Results"
+import Search from "./pages/Search"
 import Login from "./pages/Login"
 import ProfileSetup from "./pages/ProfileSetup"
 import Dashboard from "./pages/Dashboard"
@@ -10,7 +10,7 @@ import ChatPage from "./pages/ChatPage"
 import FriendsPage from "./pages/FriendsPage"
 import NotFound from "./pages/NotFound"
 import ProtectedRoute from "./components/routing/ProtectedRoute"
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 
 function App() {
@@ -19,7 +19,8 @@ function App() {
       <div className="App">
         <Routes>
           <Route path="/" element={<Home/>}/>
-          <Route path="/results" element={<Results/>}/>
+          <Route path="/search" element={<Search/>}/>
+          <Route path="/results" element={<Navigate to="/search" replace />}/>
           <Route path="/login" element={<Login/>}/>
           <Route path="/profile-setup" element={<ProtectedRoute><ProfileSetup/></ProtectedRoute>}/>
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard/></ProtectedRoute>}/>

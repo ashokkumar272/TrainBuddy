@@ -158,7 +158,7 @@ const Navbar = () => {
   const firstName = displayName.split(' ')[0];
 
   const tabs = [
-    { to: '/', label: 'Explore', end: true, icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
+    { to: '/search', label: 'Search', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
     { to: '/friends', label: 'Friends', badge: invitations.length, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
     { to: '/dashboard', label: 'Dashboard', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z' },
   ];
@@ -181,8 +181,8 @@ const Navbar = () => {
 
             {/* Desktop Primary Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              <NavLink to="/" end className={navLinkClass}>
-                Explore
+              <NavLink to="/search" className={navLinkClass}>
+                Search
               </NavLink>
               {user && (
                 <>
@@ -367,7 +367,7 @@ const Navbar = () => {
                         {[
                           { to: '/dashboard', label: 'Dashboard', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z' },
                           { to: '/friends', label: 'My Friends', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z' },
-                          { to: '/', label: 'Search Trains', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
+                          { to: '/search', label: 'Search Trains', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
                         ].map((item) => (
                           <NavLink
                             key={item.to}
@@ -427,12 +427,11 @@ const Navbar = () => {
               </div>
             )}
             <NavLink
-              to="/"
-              end
+              to="/search"
               className={navLinkClass}
               onClick={toggleMenu}
             >
-              Explore
+              Search
             </NavLink>
             {loading ? (
               <div className="px-3 py-2.5">

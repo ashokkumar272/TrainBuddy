@@ -383,7 +383,7 @@ const Dashboard = () => {
                 </svg>
                 Edit Profile
               </Button>
-              <Button variant="primary" size="sm" onClick={() => navigate('/')} className="w-full sm:w-auto">
+              <Button variant="primary" size="sm" onClick={() => navigate('/search')} className="w-full sm:w-auto">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -523,7 +523,7 @@ const Dashboard = () => {
                   <p className="text-xs text-surface-500 mt-1 max-w-xs mx-auto mb-4">
                     Search for your upcoming train and select a coach class to appear in buddy matches.
                   </p>
-                  <Button size="sm" variant="primary" onClick={() => navigate('/')}>
+                  <Button size="sm" variant="primary" onClick={() => navigate('/search')}>
                     Search Trains
                   </Button>
                 </div>
@@ -626,7 +626,7 @@ const Dashboard = () => {
                   title="No friends yet"
                   description="Find travel buddies on your train route to start connecting."
                   action={
-                    <Button size="sm" onClick={() => navigate('/')}>
+                    <Button size="sm" onClick={() => navigate('/search')}>
                       Find Travel Buddies
                     </Button>
                   }

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import SearchForm from './train-search/SearchForm';
-import { Avatar, Badge } from './ui';
+import { Avatar, Badge, Button } from './ui';
 
 const JourneyPreviewShowcase = () => (
   <div className="relative w-full max-w-lg mx-auto lg:mx-0 lg:ml-auto select-none">
@@ -135,7 +134,25 @@ const Hero = () => {
               </p>
             </div>
 
-            <SearchForm inline />
+            {/* Action buttons — ready for future Download App CTA */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <Link to="/search" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:w-auto shadow-glow">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  Find Trains &amp; Buddies
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </Button>
+              </Link>
+              <a href="#how-it-works" className="w-full sm:w-auto">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto bg-white/80">
+                  How It Works
+                </Button>
+              </a>
+            </div>
           </div>
 
           {/* Right: Live Journey Showcase */}
@@ -146,7 +163,7 @@ const Hero = () => {
       </section>
 
       {/* How It Works & Features Section */}
-      <section className="border-t border-surface-200/70 bg-white/80 backdrop-blur-sm">
+      <section id="how-it-works" className="border-t border-surface-200/70 bg-white/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-widest text-primary-600">
@@ -216,6 +233,7 @@ const Hero = () => {
             <span className="text-xs text-surface-400">· Travel Companion Platform</span>
           </div>
           <div className="flex items-center gap-6 text-xs font-medium text-surface-500">
+            <Link to="/search" className="hover:text-surface-900 transition-colors">Search</Link>
             <Link to="/dashboard" className="hover:text-surface-900 transition-colors">Dashboard</Link>
             <Link to="/friends" className="hover:text-surface-900 transition-colors">Friends</Link>
             <Link to="/login" className="hover:text-surface-900 transition-colors">Account</Link>

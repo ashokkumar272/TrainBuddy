@@ -1,15 +1,12 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout';
-import { Button, EmptyState } from '../components/ui';
 import { TrainSearchContainer } from '../components/train-search';
 import SearchForm from '../components/train-search/SearchForm';
 import { BuddySystemContainer } from '../components/buddy-system';
 import { ViewSwitcher } from '../components/common';
 import { useTrainContext } from '../context/Context';
 
-const Results = () => {
-  const navigate = useNavigate();
+const Search = () => {
   const { showTrainResults, suggestions, trains } = useTrainContext();
 
   const hasTrainResults = showTrainResults && trains && trains.length > 0;
@@ -20,17 +17,16 @@ const Results = () => {
   if (!hasAnyResults) {
     return (
       <AppLayout variant="gradient" width="5xl">
-        <SearchForm />
-        <div className="bg-white rounded-2xl border border-surface-200/80 shadow-card">
-          <EmptyState
-            title="No search results yet"
-            description="Enter your boarding station, destination, and date above to find trains and travel buddies."
-            action={
-              <Button size="sm" onClick={() => navigate('/')}>
-                Back to Explore
-              </Button>
-            }
-          />
+        <div className="max-w-xl mx-auto py-4 sm:py-10 animate-fade-in">
+          <div className="text-center mb-6">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-900 tracking-tight font-display">
+              Search Trains &amp; Buddies
+            </h1>
+            <p className="mt-1.5 text-sm text-surface-500">
+              Enter your boarding station, destination, and journey date.
+            </p>
+          </div>
+          <SearchForm inline />
         </div>
       </AppLayout>
     );
@@ -64,4 +60,4 @@ const Results = () => {
   );
 };
 
-export default Results;
+export default Search;

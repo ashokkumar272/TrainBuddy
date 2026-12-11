@@ -45,7 +45,7 @@ const Login = () => {
         localStorage.setItem('userId', response.data.userId);
 
         if (isLogin) {
-          navigate('/');
+          navigate('/search');
         } else {
           navigate('/profile-setup');
         }

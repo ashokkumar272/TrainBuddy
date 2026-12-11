@@ -120,7 +120,7 @@ const FriendsPage = () => {
             </svg>
             Dashboard
           </Button>
-          <Button variant="primary" size="sm" onClick={() => navigate('/')} className="w-full sm:w-auto">
+          <Button variant="primary" size="sm" onClick={() => navigate('/search')} className="w-full sm:w-auto">
             Find Buddies
           </Button>
         </div>
@@ -308,7 +308,7 @@ const FriendsPage = () => {
             title="No friends yet"
             description="Search for trains and send buddy requests to start building your travel network!"
             action={
-              <Button size="sm" onClick={() => navigate('/')}>
+              <Button size="sm" onClick={() => navigate('/search')}>
                 Find Travel Buddies
               </Button>
             }

@@ -68,7 +68,7 @@ const ProfileSetup = () => {
       const response = await axiosInstance.put('/api/users/profile', profileData);
 
       if (response.data.success) {
-        navigate('/');
+        navigate('/search');
       }
     } catch (err) {
       setError(getErrorMessage(err));
