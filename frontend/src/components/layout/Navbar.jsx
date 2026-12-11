@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import axiosInstance, { removeToken, isAuthenticated } from '../../utils/axios';
 import { getErrorMessage } from '../../utils/getErrorMessage';
-import { Alert, Avatar, Badge, Button, EmptyState, IconButton } from '../ui';
+import { Alert, Avatar, Badge, Button, EmptyState, IconButton, Modal } from '../ui';
 
 const BrandMark = () => (
   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-600 via-primary-600 to-indigo-600 flex items-center justify-center shadow-sm shadow-primary-600/25 group-hover:shadow-md group-hover:shadow-primary-600/30 transition-all duration-200">
@@ -19,6 +19,7 @@ const Navbar = () => {
   const [respondingId, setRespondingId] = useState(null);
   const [inviteError, setInviteError] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showMobileNotifs, setShowMobileNotifs] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const navigate = useNavigate();
@@ -33,6 +34,21 @@ const Navbar = () => {
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  const { pathname } = useLocation();
+  const showTabBar = !!user && !pathname.startsWith('/chat');
+
+  useEffect(() => {
+    document.body.classList.toggle('has-tabbar', showTabBar);
+    return () => document.body.classList.remove('has-tabbar');
+  }, [showTabBar]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setShowNotifications(false);
+    setShowMobileNotifs(false);
+    setShowProfileMenu(false);
+  }, [pathname]);
 
   const fetchUserData = async () => {
     if (!isAuthenticated()) {
@@ -141,7 +157,14 @@ const Navbar = () => {
   const displayName = user?.name || user?.username || '';
   const firstName = displayName.split(' ')[0];
 
+  const tabs = [
+    { to: '/', label: 'Explore', end: true, icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
+    { to: '/friends', label: 'Friends', badge: invitations.length, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+    { to: '/dashboard', label: 'Dashboard', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z' },
+  ];
+
   return (
+    <>
     <nav className="fixed top-0 inset-x-0 z-[999] bg-white/85 backdrop-blur-xl border-b border-surface-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
@@ -179,15 +202,31 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* Mobile hamburger + quick notification indicator */}
-          <div className="flex items-center gap-1.5 lg:hidden">
-            {user && invitations.length > 0 && (
-              <span className="px-2 py-0.5 text-[11px] font-bold bg-primary-50 text-primary-700 rounded-full ring-1 ring-primary-200">
-                {invitations.length} new
-              </span>
+          {/* Mobile notification bell + hamburger */}
+          <div className="flex items-center gap-1 lg:hidden">
+            {user && (
+              <IconButton
+                label="Notifications"
+                size="lg"
+                onClick={() => {
+                  setShowMobileNotifs(true);
+                  setMenuOpen(false);
+                }}
+                className="relative text-surface-600"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                {invitations.length > 0 && (
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+                    {invitations.length}
+                  </span>
+                )}
+              </IconButton>
             )}
             <IconButton
               label="Toggle menu"
+              size="lg"
               className="text-surface-600"
               onClick={toggleMenu}
             >
@@ -443,6 +482,117 @@ const Navbar = () => {
         </div>
       )}
     </nav>
+
+    {/* Mobile Notifications Bottom Sheet */}
+    <Modal
+      open={showMobileNotifs}
+      onClose={() => setShowMobileNotifs(false)}
+      title="Buddy Requests"
+      description={
+        invitations.length > 0
+          ? `${invitations.length} pending ${invitations.length === 1 ? 'request' : 'requests'}`
+          : undefined
+      }
+    >
+      {inviteError && (
+        <Alert variant="error" className="mb-3 py-2 px-3 text-xs" onClose={() => setInviteError('')}>
+          {inviteError}
+        </Alert>
+      )}
+      {invitations.length > 0 ? (
+        <div className="divide-y divide-surface-100 -mx-5 sm:-mx-6">
+          {invitations.map((invitation) => (
+            <div key={invitation._id} className="px-5 sm:px-6 py-3.5">
+              <div className="flex items-start gap-3">
+                <Avatar name={invitation.sender.name || invitation.sender.username} size="md" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-surface-800 leading-snug">
+                    <span className="font-semibold text-surface-900">
+                      {invitation.sender.name || invitation.sender.username}
+                    </span>{' '}
+                    wants to connect as a travel buddy
+                  </p>
+                  {invitation.sender.profession && (
+                    <p className="text-xs text-surface-500 mt-0.5">{invitation.sender.profession}</p>
+                  )}
+                  <div className="grid grid-cols-2 gap-2 mt-3">
+                    <Button
+                      size="sm"
+                      variant="accent"
+                      loading={respondingId === invitation._id}
+                      disabled={respondingId === invitation._id}
+                      onClick={() => handleAcceptInvite(invitation._id)}
+                    >
+                      Accept
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={respondingId === invitation._id}
+                      onClick={() => handleRejectInvite(invitation._id)}
+                    >
+                      Decline
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          title="All caught up"
+          description="No pending buddy requests right now."
+          className="py-6"
+        />
+      )}
+      <div className="mt-4 pt-3 border-t border-surface-100">
+        <Button
+          variant="outline"
+          size="md"
+          className="w-full"
+          onClick={() => {
+            setShowMobileNotifs(false);
+            navigate('/dashboard');
+          }}
+        >
+          Manage all in Dashboard
+        </Button>
+      </div>
+    </Modal>
+
+    {/* Phone bottom tab bar (outside <nav> so backdrop-filter doesn't break fixed positioning) */}
+    {showTabBar && (
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-[998] bg-white/95 backdrop-blur-xl border-t border-surface-200/80 pb-safe">
+        <div className="grid grid-cols-3 h-16">
+          {tabs.map((tab) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              end={tab.end}
+              className={({ isActive }) =>
+                `relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                  isActive ? 'text-primary-600' : 'text-surface-500 active:text-surface-800'
+                }`
+              }
+            >
+              <span className="relative">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d={tab.icon} />
+                </svg>
+                {tab.badge > 0 && (
+                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    {tab.badge}
+                  </span>
+                )}
+              </span>
+              {tab.label}
+            </NavLink>
+          ))}
+        </div>
+      </div>
+    )}
+    </>
   );
 };
 

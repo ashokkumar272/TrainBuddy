@@ -12,7 +12,7 @@ const ClassInfo = ({ train, selectedClass, onClassSelect }) => {
   return (
     <div>
       {train.classesInfo && train.classesInfo.length > 0 ? (
-        <div className="flex gap-2.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
           {train.classesInfo.map((classInfo) => (
             <ClassCard
               key={classInfo.class}
@@ -40,7 +40,7 @@ const ClassCard = ({ classInfo, isSelected, onSelect }) => {
     <button
       type="button"
       onClick={onSelect}
-      className={`rounded-xl px-3 py-2 min-w-[92px] flex-shrink-0 transition-all duration-150 border text-left ${
+      className={`snap-start rounded-xl px-3.5 py-2.5 min-w-[100px] flex-shrink-0 transition-all duration-150 border text-left ${
         isSelected
           ? 'border-primary-500 bg-primary-50/70 ring-2 ring-primary-500/15 shadow-xs'
           : 'border-surface-200 bg-white hover:border-primary-300 hover:bg-surface-50'
@@ -79,13 +79,13 @@ const ClassCard = ({ classInfo, isSelected, onSelect }) => {
 
 const LegacyClassDisplay = ({ train, selectedClass, onClassSelect }) => {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {(train.availableClasses || train.class_type || []).map((cls) => (
         <button
           type="button"
           key={cls}
           onClick={() => onClassSelect(cls)}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold font-mono transition-all duration-150 border ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all duration-150 border min-h-[38px] ${
             selectedClass === cls
               ? 'bg-primary-600 text-white border-primary-600 shadow-xs'
               : 'bg-white text-surface-700 border-surface-200 hover:border-primary-300 hover:bg-primary-50'

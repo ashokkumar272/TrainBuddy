@@ -233,7 +233,7 @@ const UserProfile = () => {
         </div>
 
         {/* Profile header */}
-        <div className="px-6 pb-6 border-b border-surface-100">
+        <div className="px-4 sm:px-6 pb-5 sm:pb-6 border-b border-surface-100">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 relative z-10">
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               <Avatar name={displayName} size="2xl" online={user.online} className="ring-4 ring-white rounded-full" />
@@ -261,7 +261,7 @@ const UserProfile = () => {
             </div>
 
             {/* Friend action buttons */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
               {requestStatus === 'none' && (
                 <Button
                   size="sm"
@@ -269,6 +269,7 @@ const UserProfile = () => {
                   loading={processingRequest && pendingAction === 'send'}
                   disabled={processingRequest}
                   onClick={() => handleFriendRequest('send')}
+                  className="w-full sm:w-auto"
                 >
                   {processingRequest && pendingAction === 'send' ? 'Sending…' : 'Add Friend'}
                 </Button>
@@ -281,7 +282,7 @@ const UserProfile = () => {
                   loading={processingRequest && pendingAction === 'cancel'}
                   disabled={processingRequest}
                   onClick={() => handleFriendRequest('cancel')}
-                  className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                  className="w-full sm:w-auto !text-red-600 !border-red-200 hover:!bg-red-50"
                 >
                   {processingRequest && pendingAction === 'cancel' ? 'Cancelling…' : 'Cancel Request'}
                 </Button>
@@ -295,6 +296,7 @@ const UserProfile = () => {
                     loading={processingRequest && pendingAction === 'accept'}
                     disabled={processingRequest}
                     onClick={() => handleFriendRequest('accept')}
+                    className="flex-1 sm:flex-initial"
                   >
                     Accept Request
                   </Button>
@@ -304,7 +306,7 @@ const UserProfile = () => {
                     loading={processingRequest && pendingAction === 'reject'}
                     disabled={processingRequest}
                     onClick={() => handleFriendRequest('reject')}
-                    className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                    className="flex-1 sm:flex-initial !text-red-600 !border-red-200 hover:!bg-red-50"
                   >
                     Decline
                   </Button>
@@ -313,7 +315,7 @@ const UserProfile = () => {
 
               {requestStatus === 'friends' && (
                 <>
-                  <Button size="sm" variant="accent" onClick={navigateToChat}>
+                  <Button size="sm" variant="accent" onClick={navigateToChat} className="flex-1 sm:flex-initial">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
@@ -324,7 +326,7 @@ const UserProfile = () => {
                     variant="outline"
                     disabled={processingRequest}
                     onClick={() => setConfirmRemoveOpen(true)}
-                    className="!text-red-600 !border-red-200 hover:!bg-red-50"
+                    className="flex-1 sm:flex-initial !text-red-600 !border-red-200 hover:!bg-red-50"
                   >
                     Remove
                   </Button>
@@ -335,7 +337,7 @@ const UserProfile = () => {
         </div>
 
         {/* Profile body */}
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {actionError && (
             <Alert variant="error" onClose={() => setActionError('')}>
               {actionError}
@@ -408,9 +410,9 @@ const UserProfile = () => {
                       <p className="text-xs text-surface-500 truncate">{user.travelStatus.boardingStationName}</p>
                     )}
                   </div>
-                  <div className="flex items-center mx-3">
+                  <div className="flex items-center mx-2 sm:mx-3 flex-shrink-0">
                     <div className="w-2 h-2 rounded-full bg-primary-500" />
-                    <div className="w-14 h-px bg-gradient-to-r from-primary-400 to-accent-500" />
+                    <div className="w-8 sm:w-14 h-px bg-gradient-to-r from-primary-400 to-accent-500" />
                     <svg className="w-3.5 h-3.5 text-accent-600 -ml-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
                     </svg>

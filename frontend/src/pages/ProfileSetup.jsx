@@ -110,6 +110,7 @@ const ProfileSetup = () => {
 
           <Input
             type="number"
+            inputMode="numeric"
             id="age"
             label="Age"
             value={formData.age}

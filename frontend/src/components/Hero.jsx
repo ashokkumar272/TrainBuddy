@@ -114,23 +114,23 @@ const Hero = () => {
   return (
     <div className="w-full">
       {/* Main Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-10 sm:pb-14 lg:pt-16 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
           {/* Left: Headline + Search Card */}
-          <div className="lg:col-span-6 space-y-6 animate-fade-in">
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6 animate-fade-in">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-50 border border-primary-200/70 text-xs font-semibold text-primary-700">
               <span className="w-2 h-2 rounded-full bg-accent-500 animate-pulse" />
               Smart Indian Rail Companion Finder
             </div>
 
             <div>
-              <h1 className="text-4xl sm:text-5xl font-extrabold text-surface-900 leading-[1.1] tracking-tight font-display">
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-surface-900 leading-[1.12] tracking-tight font-display">
                 Travel together,{' '}
                 <span className="bg-gradient-to-r from-primary-600 via-indigo-600 to-accent-600 bg-clip-text text-transparent">
                   ride safer &amp; smarter.
                 </span>
               </h1>
-              <p className="mt-4 text-base sm:text-lg text-surface-500 leading-relaxed max-w-xl">
+              <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-surface-500 leading-relaxed max-w-xl">
                 Search live train schedules, list your coach class, and connect with verified fellow passengers heading the same way.
               </p>
             </div>

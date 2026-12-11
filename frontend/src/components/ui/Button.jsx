@@ -10,9 +10,9 @@ const variants = {
 };
 
 const sizes = {
-  xs: 'px-2.5 py-1 text-xs rounded-lg gap-1',
-  sm: 'px-3.5 py-1.5 text-xs rounded-lg gap-1.5',
-  md: 'px-5 py-2.5 text-sm rounded-xl gap-2',
+  xs: 'px-3 py-2 sm:px-2.5 sm:py-1 min-h-[36px] sm:min-h-0 text-xs rounded-lg gap-1',
+  sm: 'px-4 py-2.5 sm:px-3.5 sm:py-1.5 min-h-[40px] sm:min-h-0 text-xs rounded-lg gap-1.5',
+  md: 'px-5 py-3 sm:py-2.5 min-h-[44px] sm:min-h-0 text-sm rounded-xl gap-2',
   lg: 'px-7 py-3 text-base rounded-xl gap-2',
 };
 

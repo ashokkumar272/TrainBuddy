@@ -173,7 +173,8 @@ const StationInput = ({
           autoCapitalize="words"
           autoCorrect="off"
           spellCheck="false"
-          inputMode="text"
+          inputMode="search"
+          enterKeyHint="search"
           role="combobox"
           aria-expanded={showSuggestions}
           aria-autocomplete="list"
@@ -187,7 +188,7 @@ const StationInput = ({
             type="button"
             onClick={handleClear}
             aria-label="Clear station"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-surface-400 hover:text-surface-600 hover:bg-surface-100 transition-colors"
+            className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 rounded-lg text-surface-400 hover:text-surface-600 hover:bg-surface-100 transition-colors"
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -214,7 +215,7 @@ const StationInput = ({
             <span className="text-[10px] font-medium text-surface-400 hidden sm:inline">↑↓ to navigate</span>
           </div>
 
-          <div className="max-h-64 overflow-y-auto py-1">
+          <div className="max-h-[40vh] sm:max-h-64 overflow-y-auto overscroll-contain py-1">
             {suggestions.map((cityData, cityIndex) => {
               const cityHasMultiple = cityData.stations.length > 1;
               return (
@@ -238,9 +239,8 @@ const StationInput = ({
                           isHighlighted ? 'bg-primary-50' : 'hover:bg-surface-50'
                         }`}
                         onMouseDown={(e) => handleStationSelect(station.stationName, station.stationCode, cityData.city, e)}
-                        onTouchStart={(e) => handleStationSelect(station.stationName, station.stationCode, cityData.city, e)}
                         onMouseEnter={() => setHighlightedIndex(currentIndex)}
-                        style={{ minHeight: '40px' }}
+                        style={{ minHeight: '48px' }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div

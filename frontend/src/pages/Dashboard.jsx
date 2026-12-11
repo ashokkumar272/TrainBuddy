@@ -376,14 +376,14 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <Button variant="outline" size="sm" onClick={openEditProfile}>
+            <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto">
+              <Button variant="outline" size="sm" onClick={openEditProfile} className="w-full sm:w-auto">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 Edit Profile
               </Button>
-              <Button variant="primary" size="sm" onClick={() => navigate('/')}>
+              <Button variant="primary" size="sm" onClick={() => navigate('/')} className="w-full sm:w-auto">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -498,7 +498,7 @@ const Dashboard = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-xs text-surface-500">
                       Other travelers searching this route can see your listing and invite you.
                     </p>
@@ -506,7 +506,7 @@ const Dashboard = () => {
                       size="xs"
                       variant="outline"
                       onClick={() => setConfirmClearTrip(true)}
-                      className="!text-red-600 !border-red-200 hover:!bg-red-50 flex-shrink-0"
+                      className="w-full sm:w-auto !text-red-600 !border-red-200 hover:!bg-red-50 flex-shrink-0"
                     >
                       Unlist Trip
                     </Button>
@@ -604,7 +604,7 @@ const Dashboard = () => {
                             title="Remove friend"
                             disabled={removingFriendId === friend._id}
                             onClick={() => setFriendToRemove({ id: friend._id, name: friendName })}
-                            className="p-1.5 rounded-lg text-surface-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            className="p-2.5 sm:p-1.5 rounded-lg text-surface-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -680,7 +680,7 @@ const Dashboard = () => {
                         {friendRequests.incoming.map((request) => (
                           <div
                             key={request._id}
-                            className="flex items-center justify-between gap-2 p-3 bg-surface-50 border border-surface-100 rounded-xl"
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-surface-50 border border-surface-100 rounded-xl"
                           >
                             <div
                               className="flex items-center gap-2.5 cursor-pointer min-w-0"
@@ -696,13 +696,14 @@ const Dashboard = () => {
                                 )}
                               </div>
                             </div>
-                            <div className="flex gap-1.5 flex-shrink-0">
+                            <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-1.5 flex-shrink-0">
                               <Button
                                 size="xs"
                                 variant="accent"
                                 loading={busyRequestId === request._id}
                                 disabled={busyRequestId === request._id}
                                 onClick={() => handleAcceptRequest(request._id)}
+                                className="w-full sm:w-auto"
                               >
                                 Accept
                               </Button>
@@ -711,7 +712,7 @@ const Dashboard = () => {
                                 variant="outline"
                                 disabled={busyRequestId === request._id}
                                 onClick={() => handleRejectRequest(request._id)}
-                                className="!text-red-600 hover:!bg-red-50"
+                                className="w-full sm:w-auto !text-red-600 hover:!bg-red-50"
                               >
                                 Decline
                               </Button>
@@ -829,6 +830,7 @@ const Dashboard = () => {
             <Input
               id="edit-age"
               type="number"
+              inputMode="numeric"
               label="Age"
               min="1"
               value={editForm.age}
@@ -854,11 +856,11 @@ const Dashboard = () => {
             className="resize-none"
             required
           />
-          <div className="flex justify-end gap-2.5 pt-2">
-            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile} className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={savingProfile}>
+            <Button type="submit" variant="primary" loading={savingProfile} className="w-full sm:w-auto">
               Save Changes
             </Button>
           </div>

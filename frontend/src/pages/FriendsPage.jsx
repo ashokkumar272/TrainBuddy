@@ -113,14 +113,14 @@ const FriendsPage = () => {
             Connect, view travel plans, and message your rail companions
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => navigate('/dashboard')}>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+          <Button variant="outline" size="sm" onClick={() => navigate('/dashboard')} className="w-full sm:w-auto">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             Dashboard
           </Button>
-          <Button variant="primary" size="sm" onClick={() => navigate('/')}>
+          <Button variant="primary" size="sm" onClick={() => navigate('/')} className="w-full sm:w-auto">
             Find Buddies
           </Button>
         </div>
@@ -145,17 +145,19 @@ const FriendsPage = () => {
           </svg>
           <Input
             type="text"
+            inputMode="search"
+            enterKeyHint="search"
             placeholder="Search by name, username, or profession..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="!pl-10 !pr-9"
+            className="!pl-10 !pr-10"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-surface-400 hover:text-surface-700"
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 rounded-lg text-surface-400 hover:text-surface-700"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -164,11 +166,11 @@ const FriendsPage = () => {
           )}
         </div>
 
-        <div className="inline-flex p-1 bg-white border border-surface-200/80 rounded-xl shadow-xs self-start">
+        <div className="grid grid-cols-2 sm:inline-flex p-1 bg-white border border-surface-200/80 rounded-xl shadow-xs w-full sm:w-auto sm:self-start">
           <button
             type="button"
             onClick={() => setFilterMode('all')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
               filterMode === 'all'
                 ? 'bg-primary-50 text-primary-700 ring-1 ring-primary-200'
                 : 'text-surface-500 hover:text-surface-800'
@@ -179,7 +181,7 @@ const FriendsPage = () => {
           <button
             type="button"
             onClick={() => setFilterMode('online')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               filterMode === 'online'
                 ? 'bg-accent-50 text-accent-700 ring-1 ring-accent-200'
                 : 'text-surface-500 hover:text-surface-800'
@@ -256,7 +258,7 @@ const FriendsPage = () => {
                     title="Remove friend"
                     disabled={removingFriend === friend._id}
                     onClick={() => setFriendToRemove({ id: friend._id, name: friendName })}
-                    className="p-2 rounded-lg text-surface-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-2.5 sm:p-2 rounded-lg text-surface-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

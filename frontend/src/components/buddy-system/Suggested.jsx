@@ -187,36 +187,38 @@ const Suggested = ({ id, name, profession, bio, isFriend: initialIsFriend, trave
       >
         <div className="p-4 sm:p-5">
           {/* Header */}
-          <div className="flex items-start gap-3.5">
-            <Avatar name={name} size="lg" />
+          <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+            <div className="flex items-start gap-3.5 flex-1 min-w-0">
+              <Avatar name={name} size="lg" />
 
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-base text-surface-900 truncate font-display">{name}</h3>
-                {isFriend && (
-                  <Badge variant="accent" size="sm">Connected</Badge>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-bold text-base text-surface-900 truncate font-display">{name}</h3>
+                  {isFriend && (
+                    <Badge variant="accent" size="sm">Connected</Badge>
+                  )}
+                </div>
+                {profession && (
+                  <p className="text-xs font-medium text-surface-500 mt-0.5">{profession}</p>
+                )}
+                {bio && (
+                  <p className="text-xs text-surface-600 mt-1.5 line-clamp-2 leading-relaxed">{bio}</p>
                 )}
               </div>
-              {profession && (
-                <p className="text-xs font-medium text-surface-500 mt-0.5">{profession}</p>
-              )}
-              {bio && (
-                <p className="text-xs text-surface-600 mt-1.5 line-clamp-2 leading-relaxed">{bio}</p>
-              )}
             </div>
 
             {/* Actions */}
-            <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+            <div className="flex-shrink-0 w-full sm:w-auto" onClick={(e) => e.stopPropagation()}>
               {isFriend ? (
-                <div className="flex gap-1.5">
-                  <Button size="xs" variant="accent" onClick={goToChat}>
+                <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-1.5">
+                  <Button size="xs" variant="accent" onClick={goToChat} className="w-full sm:w-auto">
                     Chat
                   </Button>
                   <Button
                     size="xs"
                     variant="ghost"
                     onClick={() => setConfirmRemoveOpen(true)}
-                    className="!text-red-600 hover:!bg-red-50"
+                    className="w-full sm:w-auto !text-red-600 hover:!bg-red-50 border border-red-100 sm:border-transparent"
                   >
                     Remove
                   </Button>
@@ -227,7 +229,7 @@ const Suggested = ({ id, name, profession, bio, isFriend: initialIsFriend, trave
                   variant={invited ? 'outline' : 'primary'}
                   loading={inviting}
                   onClick={handleInvite}
-                  className={invited ? '!text-red-600 !border-red-200 hover:!bg-red-50' : ''}
+                  className={`w-full sm:w-auto ${invited ? '!text-red-600 !border-red-200 hover:!bg-red-50' : ''}`}
                 >
                   {inviting
                     ? invited ? 'Cancelling…' : 'Sending…'

@@ -42,7 +42,7 @@ const ChatPage = () => {
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   };
 
   useEffect(() => {
@@ -146,6 +146,8 @@ const ChatPage = () => {
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
+      // On phones Enter inserts a newline; users send with the button.
+      if (window.matchMedia('(pointer: coarse)').matches) return;
       e.preventDefault();
       sendMessage();
     }
@@ -170,10 +172,10 @@ const ChatPage = () => {
   const displayName = user.name || user.username;
 
   return (
-    <AppLayout variant="gradient" fill contentClassName="flex justify-center px-3 sm:px-6 py-4 sm:py-6">
-      <div className="w-full max-w-4xl h-full bg-white rounded-2xl border border-surface-200/80 shadow-elevated flex flex-col overflow-hidden">
+    <AppLayout variant="gradient" fill contentClassName="flex justify-center sm:px-6 sm:py-6">
+      <div className="w-full max-w-4xl h-full bg-white sm:rounded-2xl sm:border border-surface-200/80 sm:shadow-elevated flex flex-col overflow-hidden">
         {/* Chat header */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-surface-200/80 bg-white flex items-center justify-between gap-3 flex-shrink-0">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-surface-200/80 bg-white flex items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <IconButton
               label="Go back"
@@ -204,7 +206,7 @@ const ChatPage = () => {
             onClick={() => navigate(`/user-profile/${userId}`)}
             className="flex-shrink-0"
           >
-            View Profile
+            Profile
           </Button>
         </div>
 
@@ -215,7 +217,7 @@ const ChatPage = () => {
         )}
 
         {/* Messages area */}
-        <div className="flex-1 bg-surface-50/80 p-4 sm:p-6 overflow-y-auto scrollbar-thin">
+        <div className="flex-1 bg-surface-50/80 p-3 sm:p-6 overflow-y-auto overscroll-contain scrollbar-thin">
           {messages.length > 0 ? (
             <div className="space-y-3">
               {messages.map((msg, index) => {
@@ -279,7 +281,7 @@ const ChatPage = () => {
         </div>
 
         {/* Composer */}
-        <div className="border-t border-surface-200/80 bg-white p-3.5 sm:p-4 flex-shrink-0">
+        <div className="border-t border-surface-200/80 bg-white p-2.5 sm:p-4 pb-safe-3 sm:pb-4 flex-shrink-0">
           <div className="flex items-end gap-2.5 bg-surface-50 border border-surface-200 rounded-2xl p-2 focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all">
             <textarea
               value={newMessage}
@@ -297,14 +299,14 @@ const ChatPage = () => {
               loading={sending}
               disabled={!newMessage.trim()}
               onClick={sendMessage}
-              className="flex-shrink-0 !rounded-xl !p-2.5 shadow-sm"
+              className="flex-shrink-0 !rounded-xl !p-3 sm:!p-2.5 shadow-sm"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
             </IconButton>
           </div>
-          <p className="text-[11px] text-surface-400 mt-1.5 px-1">
+          <p className="hidden sm:block text-[11px] text-surface-400 mt-1.5 px-1">
             Press <span className="font-mono font-semibold text-surface-500">Enter</span> to send ·{' '}
             <span className="font-mono font-semibold text-surface-500">Shift + Enter</span> for new line
           </p>

@@ -34,7 +34,7 @@ const AppLayout = ({
 
   if (fill) {
     return (
-      <div className={`h-screen overflow-hidden relative flex flex-col ${background}`}>
+      <div className={`h-[100dvh] overflow-hidden relative flex flex-col ${background}`}>
         {variant === 'gradient' && <GradientBlurs />}
         <Navbar />
         <div className={`flex-1 mt-16 overflow-hidden relative z-10 ${contentClassName}`}>

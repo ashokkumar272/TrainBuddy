@@ -10,9 +10,9 @@ const variants = {
 };
 
 const sizes = {
-  sm: 'p-1.5 rounded-lg',
-  md: 'p-2 rounded-lg',
-  lg: 'p-2.5 rounded-xl',
+  sm: 'p-2 sm:p-1.5 rounded-lg',
+  md: 'p-2.5 sm:p-2 rounded-lg',
+  lg: 'p-3 sm:p-2.5 rounded-xl',
 };
 
 const IconButton = ({

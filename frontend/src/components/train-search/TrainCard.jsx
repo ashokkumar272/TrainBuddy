@@ -205,28 +205,28 @@ const TrainCard = ({ train }) => {
         </div>
 
         {/* Route timeline */}
-        <div className="flex items-center gap-3 bg-surface-50/90 border border-surface-100 rounded-xl px-4 py-3 mb-3.5">
+        <div className="flex items-center gap-2 sm:gap-3 bg-surface-50/90 border border-surface-100 rounded-xl px-3 sm:px-4 py-3 mb-3.5">
           <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
               <span className="text-base sm:text-lg font-bold text-surface-900 font-mono tabular-nums">
                 {departure || "—"}
               </span>
-              <span className="text-xs font-bold font-mono uppercase px-1.5 py-0.5 rounded bg-white border border-surface-200 text-primary-700">
+              <span className="text-[11px] sm:text-xs font-bold font-mono uppercase px-1.5 py-0.5 rounded bg-white border border-surface-200 text-primary-700">
                 {fromCode}
               </span>
             </div>
             <p className="text-xs text-surface-500 truncate mt-1">{fromName}</p>
           </div>
 
-          <div className="flex flex-col items-center gap-1 flex-shrink-0 px-2 sm:px-4">
+          <div className="flex flex-col items-center gap-1 flex-shrink-0 px-1 sm:px-4">
             {durationText && (
-              <span className="text-[11px] font-semibold text-surface-500 whitespace-nowrap">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-surface-500 whitespace-nowrap">
                 {durationText}
               </span>
             )}
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-primary-500" />
-              <div className="w-12 sm:w-20 h-px bg-gradient-to-r from-primary-400 via-indigo-400 to-accent-500" />
+              <div className="w-8 sm:w-20 h-px bg-gradient-to-r from-primary-400 via-indigo-400 to-accent-500" />
               <svg className="w-3 h-3 text-accent-600 -ml-1" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
@@ -237,8 +237,8 @@ const TrainCard = ({ train }) => {
           </div>
 
           <div className="flex-1 min-w-0 text-right">
-            <div className="flex items-baseline justify-end gap-2">
-              <span className="text-xs font-bold font-mono uppercase px-1.5 py-0.5 rounded bg-white border border-surface-200 text-accent-700">
+            <div className="flex items-baseline justify-end gap-1.5 sm:gap-2 flex-wrap">
+              <span className="text-[11px] sm:text-xs font-bold font-mono uppercase px-1.5 py-0.5 rounded bg-white border border-surface-200 text-accent-700">
                 {toCode}
               </span>
               <span className="text-base sm:text-lg font-bold text-surface-900 font-mono tabular-nums">
@@ -265,7 +265,7 @@ const TrainCard = ({ train }) => {
 
         {/* Action row */}
         {isListed && listingSuccess ? (
-          <div className="flex items-center gap-2.5 pt-2 border-t border-surface-100">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2 border-t border-surface-100">
             <div className="flex items-center gap-2 px-3 py-2 bg-accent-50 border border-accent-200 rounded-xl flex-1 min-w-0">
               <svg className="w-4 h-4 text-accent-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -279,7 +279,7 @@ const TrainCard = ({ train }) => {
               size="sm"
               loading={isListing}
               onClick={handleListYourself}
-              className="flex-shrink-0 !text-red-600 !border-red-200 hover:!bg-red-50"
+              className="w-full sm:w-auto flex-shrink-0 !text-red-600 !border-red-200 hover:!bg-red-50"
             >
               {isListing ? "Unlisting…" : "Unlist"}
             </Button>

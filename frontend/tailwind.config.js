@@ -1,5 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Only apply `hover:` styles on devices that actually support hover.
+  // Prevents "sticky" hover states (lifted cards, tinted buttons) after a tap on phones.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",

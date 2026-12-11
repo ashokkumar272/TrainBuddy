@@ -1,66 +1,191 @@
-# TrainBuddy 🛤️🤝
+# TrainBuddy
 
-A web app to help train travelers find and connect with companions on their journey.
+**Find and connect with verified fellow passengers traveling on the same Indian Railways train, route, and date.**
 
----
-
-## 🚀 Live Demo
-
-- 🔗 [Live App](https://trainbuddy.onrender.com)
-- 🎥 [Video Walkthrough](https://youtu.be/your-demo-link)
+[Live App](https://trainbuddy.onrender.com)
 
 ---
 
-## ✨ Features
+## Why TrainBuddy?
 
-- **Train Search**: Real-time search by boarding station, destination, and date
-- **Travel Status**: One-click listing/unlisting on journeys
-- **Buddy Finder**: Discover fellow travelers on the same train
-- **Friend Requests**: Send, accept, or reject connection invites
-- **Real-time Chat**: WebSocket-powered messaging with travel buddies
-- **User Profiles**: View bio, profession, and travel preferences
-- **Secure Auth**: JWT-based login, bcrypt password hashing
+Long-distance train journeys are safer, easier, and more enjoyable with company. TrainBuddy bridges live Indian Railways train search with a lightweight travel social network—letting passengers check train schedules and coach availability, list themselves on their upcoming train, discover co-travelers on the same route, and chat in real time before boarding.
 
 ---
 
-## 🔍 Tech Stack
+## User Guide
 
-| Layer    | Technology                   |
-| -------- | ---------------------------- |
-| Frontend | React.js, Vite, Tailwind CSS |
-| UI/UX    | Framer Motion, Tailwind CSS  |
-| Backend  | Node.js, Express.js          |
-| Database | MongoDB, Mongoose            |
-| Realtime | Socket.io                    |
-| Auth     | JWT, bcrypt                  |
+### What You Can Do
 
----
+- **Live Train Search & Class Availability** — Search Indian Railways routes with instant city/station autocomplete, view departure/arrival times, durations, fares, and live class availability (`1A`, `2A`, `3A`, `SL`, etc.).
+- **One-Tap Trip Listing** — Select your coach class on any train card and list yourself so co-passengers searching the same route and date can find you. Unlist anytime from the train card or your Dashboard.
+- **Buddy Discovery** — Switch between **Trains** and **Buddies** for the same route and date to see travelers with matching journeys, along with their profession, bio, train number, and coach class.
+- **Connections & Requests** — Send, cancel, accept, or decline buddy requests from search results, user profiles, the notification bell, or your Dashboard.
+- **Real-Time Messaging** — Chat with connected buddies in real time with persistent message history, read receipts, and online/last-seen presence.
+- **Phone-First Experience** — Designed for travelers on mobile with a bottom navigation tab bar, slide-up bottom-sheet modals, touch-friendly controls, full-screen `100dvh` chat, and sticky Trains/Buddies switching.
 
-## 🏗️ Installation & Setup
+### Typical User Flow
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   npm install --prefix frontend
-   ```
-2. **Development mode**
-   ```bash
-   npm run dev
-   npm run dev --prefix frontend
-   ```
-   The backend runs on `http://localhost:4000` and the frontend on `http://localhost:5173`.
-3. **Production mode**
-   ```bash
-   npm run build
-   npm start
-   ```
-   Build the frontend first, then start the backend with `NODE_ENV=production` set in the environment.
+1. **Search a route** on the home page using station autocomplete (or pick a popular corridor like `NDLS → MMCT`) and choose your travel date.
+2. **Browse trains & list your trip** by tapping your coach class (e.g., `3A`) and clicking **List Yourself**.
+3. **Discover travel buddies** heading on the same route and date, inspect their profiles, and send a **Connect** invite.
+4. **Accept requests & chat** once connected—coordinate boarding gates, coach seats, and journey plans in real time.
+5. **Manage everything in Dashboard** — edit your profile, view or unlist your active trip, respond to pending requests, and jump straight into chats with friends.
 
 ---
 
-## 🔧 Configuration
+## Technical Overview
 
-Create a `.env` file in the project root for the backend:
+### Architecture
+
+```mermaid
+flowchart LR
+    Client["React + Vite SPA\n(Tailwind CSS, React Router, Axios)"]
+    API["Express.js REST API\n(JWT Auth, Route Controllers)"]
+    WS["Socket.IO Server\n(Real-Time Chat & Presence)"]
+    DB[("MongoDB\n(Users, Requests, Messages)")]
+    Stations["Local Station Index\n(railway_stations.json)"]
+    TrainAPI["ConfirmTkt Trains API\n(Schedules, Fares, Availability)"]
+
+    Client -- "HTTPS / JSON (Bearer JWT)" --> API
+    Client -- "WebSocket" --> WS
+    API --> DB
+    WS --> DB
+    API --> Stations
+    API --> TrainAPI
+```
+
+In **development**, the Vite dev server (`:5173`) communicates with the Express/Socket.IO backend (`:4000`). In **production** (`NODE_ENV=production`), the Express server serves the compiled `frontend/dist` bundle directly and handles SPA fallback routing alongside `/api/*` and WebSocket traffic.
+
+### Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, Vite 6, React Router 7, Tailwind CSS 3, Framer Motion, Axios |
+| **Backend** | Node.js, Express 4, express-async-handler |
+| **Database** | MongoDB, Mongoose 7 |
+| **Real-Time** | Socket.IO 4 (client & server) |
+| **Auth & Security** | JSON Web Tokens (`jsonwebtoken`), password hashing (`bcryptjs`) |
+| **Railway Data** | In-memory indexed `railway_stations.json` + ConfirmTkt live train search API |
+
+### Data Models
+
+| Model | Key Fields |
+| --- | --- |
+| **User** | `username`, `email`, `password` (hashed), `name`, `age`, `profession`, `bio` (max 200 chars), `profileCompleted`, `travelStatus` (`boardingStation`, `destinationStation`, `travelDate`, `trainNumber`, `trainName`, `preferredClass`, `isActive`), `friends[]`, `online`, `lastSeen` |
+| **FriendRequest** | `sender` (User ref), `receiver` (User ref), `status` (`pending` \| `accepted` \| `rejected`), `createdAt` |
+| **Message** | `sender` (User ref), `receiver` (User ref), `content`, `timestamp`, `read` |
+
+---
+
+## API Reference
+
+Protected routes require an `Authorization: Bearer <token>` header.
+
+### Users & Authentication (`/api/users`)
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/users/register` | Public | Register a new user account |
+| `POST` | `/api/users/login` | Public | Authenticate and receive a JWT |
+| `POST` | `/api/users/logout` | Public | Mark user offline and update `lastSeen` |
+| `GET` | `/api/users/me` | Protected | Fetch authenticated user's profile & travel status |
+| `PUT` | `/api/users/profile` | Protected | Update profile details (`name`, `age`, `profession`, `bio`) |
+| `PUT` | `/api/users/travel-status` | Protected | List or unlist an active train journey |
+| `GET` | `/api/users/profile/:id` | Protected | Fetch another traveler's public profile |
+| `GET` | `/api/users/friends` | Protected | Get populated friends list with online status |
+| `GET` | `/api/users/travel-buddies` | Protected | Find active travelers matching route & date |
+
+### Trains & Stations (`/api/trains`, `/api/stations`)
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/trains?from=&to=&train_date=` | Public | Search live trains, fares, and class availability |
+| `GET` | `/api/stations/suggestions?city=` | Public | Autocomplete stations grouped by city |
+| `GET` | `/api/stations/cities` | Public | List all indexed cities |
+| `GET` | `/api/stations/city/:cityKey` | Public | Get all stations in a city |
+| `GET` | `/api/stations/station/:stationCode` | Public | Look up station details by code (e.g., `NDLS`) |
+| `GET` | `/api/stations/city-by-station/:stationCode` | Public | Look up parent city by station code |
+| `GET` | `/api/stations/health` | Public | Health check for loaded railway station dataset |
+
+### Friend Requests (`/api/friends`)
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/friends/request` | Protected | Send a buddy request to `receiverId` |
+| `GET` | `/api/friends/requests` | Protected | Get incoming and outgoing buddy requests |
+| `POST` | `/api/friends/respond` | Protected | Accept or reject a request (`requestId`, `status`) |
+| `GET` | `/api/friends/list` | Protected | Get current user's friends list |
+| `DELETE` | `/api/friends/remove` | Protected | Remove a friend (`friendId`) |
+
+### Messaging (`/api/messages` & Socket.IO)
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/messages/:userId` | Protected | Fetch conversation history with a user |
+| `POST` | `/api/messages/send` | Protected | Send a message over HTTP (fallback to Socket.IO) |
+| `PUT` | `/api/messages/:userId/read` | Protected | Mark incoming messages from a user as read |
+
+**Socket.IO Events:**
+
+- **Client → Server:** `joinChat(userId)`, `sendMessage({ sender, receiver, content })`
+- **Server → Client:** `receiveMessage(message)`, `messageSent(message)`, `messageError(error)`, `userOnline(userId)`, `userOffline(userId)`
+
+---
+
+## Project Structure
+
+```text
+BuddyOnTrain/
+├── package.json                      # Root scripts & backend dependencies
+├── backend/
+│   ├── index.js                      # Express + Socket.IO entry point
+│   ├── assets/railway_stations.json  # Indexed Indian Railways station data
+│   ├── config/db.js                  # MongoDB connection setup
+│   ├── controllers/                  # Business logic (trains, stations, users, friends, messages)
+│   ├── middleware/authMiddleware.js  # JWT verification middleware
+│   ├── models/                       # Mongoose schemas (User, FriendRequest, Message)
+│   ├── routes/                       # Express route definitions
+│   └── utils/railwayStations.js      # Startup loader & station search helpers
+└── frontend/
+    ├── index.html                    # Viewport, PWA & font metadata
+    ├── vite.config.js                # Vite configuration
+    ├── tailwind.config.js            # Design tokens & hover-capability config
+    └── src/
+        ├── App.jsx                   # Route definitions
+        ├── index.css                 # Tailwind layers, mobile safe-area & sheet animations
+        ├── context/Context.jsx       # Global train & buddy search state
+        ├── utils/                    # Axios instance, formatters, error helpers, media query hook
+        ├── components/
+        │   ├── ui/                   # Design system primitives (Button, Input, Modal, Card, Avatar, etc.)
+        │   ├── layout/               # AppLayout, AuthLayout, Navbar + mobile bottom tab bar
+        │   ├── train-search/         # SearchForm, StationInput, TrainList, TrainCard, ClassInfo
+        │   ├── buddy-system/         # BuddySystemContainer, Suggestions, Suggested
+        │   ├── common/               # ViewSwitcher, ContentDivider
+        │   └── routing/              # ProtectedRoute
+        └── pages/                    # Home, Results, Login, ProfileSetup, Dashboard, FriendsPage, UserProfile, ChatPage, NotFound
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** v18+ and **npm**
+- A **MongoDB** instance (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
+
+### 1. Clone & Install
+
+```bash
+git clone <your-repo-url>
+cd BuddyOnTrain
+npm install
+npm install --prefix frontend
+```
+
+### 2. Environment Configuration
+
+Create a `.env` file in the project root:
 
 ```env
 MONGO_URI=<your_mongodb_connection_string>
@@ -69,179 +194,43 @@ PORT=4000
 NODE_ENV=development
 ```
 
-Frontend env files are already split by mode:
+Frontend API targets are configured per Vite mode in:
+- `frontend/.env.development` (defaults to `http://localhost:4000`)
+- `frontend/.env.production` (defaults to same-origin / production URL)
 
-- [frontend/.env.development](frontend/.env.development) for local development
-- [frontend/.env.production](frontend/.env.production) for production builds
+### 3. Run in Development
 
-> **Tip:** Keep `NODE_ENV=development` locally and `NODE_ENV=production` in deployment.
+Start the backend and frontend in two terminals:
 
----
+```bash
+# Terminal 1 — Backend API & Socket.IO (http://localhost:4000)
+npm run dev
 
-## Usage Guide
-
-### Searching for Trains
-1. Enter your boarding station, destination station, and travel date
-2. Click the "Search Trains" button to view available trains
-
-### Listing Yourself on a Train
-1. Find your train in search results
-2. Select Train Class of suitable train from the results.
-3. Click the "List Yourself" button to make yourself discoverable to other travelers
-4. To remove yourself from a train, click the "Unlist Yourself" button
-
-### Finding Travel Buddies
-1. Enter the same search criteria (boarding station, destination station, date)
-2. Click the "Find Buddy" button
-3. View a list of travelers who will be on the same journey
-4. Send friend requests to connect with potential travel companions
-
-### Real-time Chat
-1. Once connected with a travel buddy, navigate to their profile
-2. Click "Start Chat" to begin a real-time conversation
-3. Messages are delivered instantly using WebSocket technology
-4. Chat history is preserved for future reference
-
-### Managing Friend Requests
-1. View incoming friend requests in your dashboard
-2. Accept or reject requests from other travelers
-3. Remove friends from your connections if needed
-
-## 📸 Screenshots
-
-&#x20;*Train search with autocomplete and date picker*
-
-&#x20;*Finding and chatting with travel companions*
-
----
-
-## 🧠 What I Learned
-
-- Integrated Indian Railway API for live train data
-- Managed WebSocket connections for real-time chat
-- Implemented JWT auth with role-based route protection
-
----
-
-## 🗂️ Project Structure
-
-```
-TrainBuddy/
-├── package.json                 # Root package.json with build scripts
-├── README.md                    # Project documentation
-├── requirements.txt             # Python dependencies (if any)
-├── .env                        # Environment variables
-├── .gitignore                  # Git ignore file
-├── backend/                    # Backend server code
-│   ├── index.js               # Main server file
-│   ├── package.json           # Backend dependencies
-│   ├── assets/                # Static assets
-│   │   └── railway_stations.json
-│   ├── config/                # Configuration files
-│   │   └── db.js             # Database connection
-│   ├── controllers/           # Route controllers
-│   │   ├── findTrains.js
-│   │   ├── friendController.js
-│   │   ├── messageController.js
-│   │   ├── stationController.js
-│   │   └── userController.js
-│   ├── middleware/            # Custom middleware
-│   │   └── authMiddleware.js
-│   ├── models/               # Database models
-│   │   ├── FriendRequest.js
-│   │   ├── Message.js
-│   │   └── User.js
-│   ├── routes/               # API routes
-│   │   ├── findTrainRoute.js
-│   │   ├── friendRoute.js
-│   │   ├── messageRoute.js
-│   │   ├── stationRoute.js
-│   │   └── userRoute.js
-│   └── utils/                # Utility functions
-│       └── railwayStations.js
-└── frontend/                 # Frontend React app
-    ├── package.json          # Frontend dependencies
-    ├── vite.config.js        # Vite configuration
-    ├── tailwind.config.js    # Tailwind CSS config
-    ├── index.html            # Entry HTML file
-    ├── src/
-    │   ├── App.jsx           # Main App component
-    │   ├── main.jsx          # Entry point
-    │   ├── index.css         # Global styles
-    │   ├── components/       # Reusable components
-    │   │   ├── layout/       # Layout components
-    │   │   ├── common/       # Common UI components
-    │   │   ├── train-search/ # Train search components
-    │   │   └── buddy-system/ # Buddy system components
-    │   ├── pages/            # Page components
-    │   │   ├── Home.jsx
-    │   │   ├── Login.jsx
-    │   │   ├── Dashboard.jsx
-    │   │   ├── ChatPage.jsx
-    │   │   ├── FriendsPage.jsx
-    │   │   ├── UserProfile.jsx
-    │   │   └── ProfileSetup.jsx
-    │   ├── context/          # React Context
-    │   │   └── Context.jsx
-    │   └── utils/            # Utility functions
-    │       └── axios.js      # API configuration
-    └── public/               # Static assets
-        ├── vite.svg
-        └── bg.png
+# Terminal 2 — Frontend Vite dev server (http://localhost:5173)
+npm run dev --prefix frontend
 ```
 
+### 4. Build & Run in Production
+
+```bash
+npm run build
+NODE_ENV=production npm start
+```
+
+`npm run build` installs dependencies and compiles the frontend into `frontend/dist`, which Express serves automatically when `NODE_ENV=production`.
+
 ---
 
-## 📄 License
+## Contributing
 
-ISC License. See [package.json](./package.json) for details.
-
----
-
-## 🤝 Contributing
-
-1. Fork the repo
-2. Create a branch (`git checkout -b feature/your-feature`)
-3. Commit changes (`git commit -m 'Add feature'`)
-4. Push (`git push origin feature/your-feature`)
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m "Add your feature"`)
+4. Push to your branch (`git push origin feature/your-feature`)
 5. Open a Pull Request
 
 ---
 
-## 🛠️ API Endpoints
+## License
 
-### Authentication
-- `POST /api/users/register` - Register a new user
-- `POST /api/users/login` - Login a user
-- `POST /api/users/logout` - Logout a user
-
-### User Profile
-- `GET /api/users/me` - Get current user's profile
-- `PUT /api/users/profile` - Update user profile
-- `PUT /api/users/travel-status` - Update travel status
-
-### Train Search
-- `GET /api/trains` - Search for trains
-
-### Buddy Finder
-- `GET /api/users/travel-buddies` - Find travelers on the same route
-
-### Friend Requests
-- `POST /api/friends/request` - Send a friend request
-- `GET /api/friends/requests` - Get all friend requests
-- `POST /api/friends/respond` - Respond to a friend request
-- `DELETE /api/friends/remove` - Remove a friend
-
-### Messaging
-- `GET /api/messages/:userId` - Get chat history with a user
-- `POST /api/messages/send` - Send a message (HTTP alternative)
-- `PUT /api/messages/:userId/read` - Mark messages as read
-
-### Real-time Features (WebSocket)
-- `joinChat` - Join a chat room for real-time messaging
-- `sendMessage` - Send a message in real-time
-- `receiveMessage` - Receive messages from other users
-- `userOnline`/`userOffline` - User presence notifications
-
----
-
+ISC License — see [package.json](./package.json) for details.

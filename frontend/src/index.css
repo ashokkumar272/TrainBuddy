@@ -8,10 +8,51 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     @apply font-sans text-surface-800 bg-surface-50 selection:bg-primary-100 selection:text-primary-900;
+    overscroll-behavior-y: none;
+  }
+
+  /* Leave room for the fixed mobile tab bar when it is mounted */
+  body.has-tabbar {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 1024px) {
+    body.has-tabbar {
+      padding-bottom: 0;
+    }
+  }
+
+  /* Remove the 300ms double-tap-zoom delay on interactive elements */
+  a, button, [role='button'], input, select, textarea, label {
+    touch-action: manipulation;
+  }
+
+  /* iOS Safari zooms into any focused field with font-size < 16px.
+     Keep form fields at 16px on phones so the page never jumps. */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Native date input renders oddly tall/short on iOS without this */
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 2.75rem;
+  }
+
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
   }
 
   h1, h2, h3, .font-heading {
@@ -167,6 +208,29 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Safe-area helpers for notched phones / home indicator */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .pb-safe-3 {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* Hide scrollbars on horizontal chip / card rails while keeping them scrollable */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ─── Scrollbar ────────────────────────────────────── */
@@ -220,4 +284,22 @@
 
 .animate-pulse-slow {
   animation: pulse-slow 4s ease-in-out infinite;
+}
+
+@keyframes sheet-up {
+  0%   { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

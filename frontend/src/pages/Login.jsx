@@ -114,6 +114,9 @@ const Login = () => {
           value={formData.username}
           onChange={handleChange}
           placeholder="e.g. aarav_travels"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
           required
         />
 
@@ -126,6 +129,8 @@ const Login = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
+              autoComplete="email"
+              inputMode="email"
               required
             />
           </div>
@@ -145,14 +150,15 @@ const Login = () => {
               value={formData.password}
               onChange={handleChange}
               placeholder="Enter your password"
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
               required
-              className="w-full px-4 py-2.5 pr-11 text-sm rounded-xl border border-surface-200 hover:border-surface-300 bg-white placeholder-surface-400 text-surface-900 shadow-xs transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500"
+              className="w-full px-4 py-2.5 pr-12 text-sm rounded-xl border border-surface-200 hover:border-surface-300 bg-white placeholder-surface-400 text-surface-900 shadow-xs transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-surface-400 hover:text-surface-700 transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2.5 rounded-lg text-surface-400 hover:text-surface-700 transition-colors"
             >
               {showPassword ? (
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>

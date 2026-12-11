@@ -12,12 +12,12 @@ const ViewSwitcher = () => {
   }
 
   return (
-    <div className="lg:hidden flex justify-center mb-5 w-full">
-      <div className="bg-surface-100 border border-surface-200/80 rounded-xl p-1 inline-flex w-full max-w-sm">
+    <div className="lg:hidden sticky top-[4.5rem] z-30 flex justify-center mb-5 w-full">
+      <div className="bg-surface-100/95 backdrop-blur-md border border-surface-200/80 rounded-xl p-1 inline-flex w-full max-w-sm shadow-sm">
         <button
           type="button"
           onClick={() => toggleView('trains')}
-          className={`flex-1 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
+          className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
             activeView === 'trains'
               ? 'bg-white text-primary-700 shadow-sm ring-1 ring-black/5'
               : 'text-surface-500 hover:text-surface-800'
@@ -33,7 +33,7 @@ const ViewSwitcher = () => {
         <button
           type="button"
           onClick={() => toggleView('buddies')}
-          className={`flex-1 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
+          className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
             activeView === 'buddies'
               ? 'bg-white text-accent-700 shadow-sm ring-1 ring-black/5'
               : 'text-surface-500 hover:text-surface-800'

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const AuthLayout = ({ title, subtitle, children }) => {
   return (
-    <div className="min-h-screen bg-surface-50 lg:grid lg:grid-cols-12">
+    <div className="min-h-[100dvh] bg-surface-50 lg:grid lg:grid-cols-12">
       {/* Left showcase panel (desktop) */}
       <div className="hidden lg:flex lg:col-span-5 bg-surface-950 text-white relative overflow-hidden flex-col justify-between p-10 xl:p-14">
         {/* Ambient background */}
@@ -95,7 +95,7 @@ const AuthLayout = ({ title, subtitle, children }) => {
       </div>
 
       {/* Right form panel */}
-      <div className="lg:col-span-7 flex flex-col justify-center items-center min-h-screen px-4 sm:px-8 py-12">
+      <div className="lg:col-span-7 flex flex-col justify-center items-center min-h-[100dvh] px-4 sm:px-8 py-8 sm:py-12 pb-safe">
         <div className="w-full max-w-md animate-fade-in">
           {/* Mobile brand header */}
           <div className="lg:hidden flex justify-center mb-8">
@@ -111,7 +111,7 @@ const AuthLayout = ({ title, subtitle, children }) => {
             </Link>
           </div>
 
-          <div className="bg-white rounded-2xl border border-surface-200/80 shadow-elevated p-7 sm:p-9">
+          <div className="bg-white rounded-2xl border border-surface-200/80 shadow-elevated p-5 sm:p-9">
             <div className="mb-7">
               <h2 className="text-2xl font-extrabold text-surface-900 font-display">{title}</h2>
               {subtitle && (
