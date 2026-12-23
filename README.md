@@ -1,37 +1,18 @@
 # TrainBuddy
 
-**Find and connect with verified fellow passengers traveling on the same Indian Railways train, route, and date.**
+Web app for finding passengers on the same train and travel date, exchanging connection requests, and chatting in real time.
 
-[Live App](https://trainbuddy.onrender.com)
+[Open TrainBuddy](https://train-buddy.vercel.app/)
 
----
+![trainbuddy project preview](https://raw.githubusercontent.com/ashokkumar272/ashok-kumar-portfolio/main/assets/trainbuddy.png)
 
-## Why TrainBuddy?
+## Try a shared journey
 
-Long-distance train journeys are safer, easier, and more enjoyable with company. TrainBuddy bridges live Indian Railways train search with a lightweight travel social network—letting passengers check train schedules and coach availability, list themselves on their upcoming train, discover co-travelers on the same route, and chat in real time before boarding.
+1. In separate browser sessions, use two test accounts and search for the same train, route and date.
+2. List the trip from the first account. Find it from the second account and send a connection request.
+3. Accept the request in the first browser and exchange a message. Reopen the conversation to check its history.
 
----
-
-## User Guide
-
-### What You Can Do
-
-- **Live Train Search & Class Availability** — Search Indian Railways routes with instant city/station autocomplete, view departure/arrival times, durations, fares, and live class availability (`1A`, `2A`, `3A`, `SL`, etc.).
-- **One-Tap Trip Listing** — Select your coach class on any train card and list yourself so co-passengers searching the same route and date can find you. Unlist anytime from the train card or your Dashboard.
-- **Buddy Discovery** — Switch between **Trains** and **Buddies** for the same route and date to see travelers with matching journeys, along with their profession, bio, train number, and coach class.
-- **Connections & Requests** — Send, cancel, accept, or decline buddy requests from search results, user profiles, the notification bell, or your Dashboard.
-- **Real-Time Messaging** — Chat with connected buddies in real time with persistent message history, read receipts, and online/last-seen presence.
-- **Phone-First Experience** — Designed for travelers on mobile with a bottom navigation tab bar, slide-up bottom-sheet modals, touch-friendly controls, full-screen `100dvh` chat, and sticky Trains/Buddies switching.
-
-### Typical User Flow
-
-1. **Search a route** on the home page using station autocomplete (or pick a popular corridor like `NDLS → MMCT`) and choose your travel date.
-2. **Browse trains & list your trip** by tapping your coach class (e.g., `3A`) and clicking **List Yourself**.
-3. **Discover travel buddies** heading on the same route and date, inspect their profiles, and send a **Connect** invite.
-4. **Accept requests & chat** once connected—coordinate boarding gates, coach seats, and journey plans in real time.
-5. **Manage everything in Dashboard** — edit your profile, view or unlist your active trip, respond to pending requests, and jump straight into chats with friends.
-
----
+A match is based on trip information entered by the travelers. The [train-search utility](https://github.com/ashokkumar272/irctc-train-search) illustrates how route and class information can be collected separately.
 
 ## Technical Overview
 
@@ -135,7 +116,7 @@ Protected routes require an `Authorization: Bearer <token>` header.
 ## Project Structure
 
 ```text
-BuddyOnTrain/
+TrainBuddy/
 ├── package.json                      # Root scripts & backend dependencies
 ├── backend/
 │   ├── index.js                      # Express + Socket.IO entry point
@@ -177,8 +158,8 @@ BuddyOnTrain/
 ### 1. Clone & Install
 
 ```bash
-git clone <your-repo-url>
-cd BuddyOnTrain
+git clone https://github.com/ashokkumar272/TrainBuddy.git
+cd TrainBuddy
 npm install
 npm install --prefix frontend
 ```
@@ -219,17 +200,7 @@ NODE_ENV=production npm start
 
 `npm run build` installs dependencies and compiles the frontend into `frontend/dist`, which Express serves automatically when `NODE_ENV=production`.
 
----
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m "Add your feature"`)
-4. Push to your branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
----
 
 ## License
 
