@@ -177,7 +177,7 @@ NODE_ENV=development
 
 Frontend API targets are configured per Vite mode in:
 - `frontend/.env.development` (defaults to `http://localhost:4000`)
-- `frontend/.env.production` (defaults to same-origin / production URL)
+- `frontend/.env.production` points both `VITE_API_BASE_URL` and `VITE_SOCKET_URL` to the Render backend. Set these values to your API and socket origins before building for another deployment.
 
 ### 3. Run in Development
 
